@@ -1,0 +1,78 @@
+{
+  "version": "0.3.9",
+  "enemies": [
+    {
+      "id": "en-nethral",
+      "name": "Nethral",
+      "tier": "minion",
+      "stats": {
+        "hp": 320,
+        "atk": 88,
+        "def": 44,
+        "spd": 84
+      },
+      "skills": [
+        "sk-en-rend",
+        "sk-en-core"
+      ],
+      "portrait": "assets/enemies/nethral.webp",
+      "portraitSm": "assets/enemies/nethral-sm.webp",
+      "sprite": "assets/sprites/nethral.webp",
+      "palette": [
+        "#7a5ab0",
+        "#2b1c4a"
+      ],
+      "note": "Hulking. A molten core burns behind its ribs and it leads with it.",
+      "affinity": "void"
+    },
+    {
+      "id": "en-veyrhal",
+      "name": "Veyrhal",
+      "tier": "minion",
+      "stats": {
+        "hp": 260,
+        "atk": 98,
+        "def": 36,
+        "spd": 110
+      },
+      "skills": [
+        "sk-en-rake",
+        "sk-en-dart"
+      ],
+      "portrait": "assets/enemies/veyrhal.webp",
+      "portraitSm": "assets/enemies/veyrhal-sm.webp",
+      "sprite": "assets/sprites/veyrhal.webp",
+      "palette": [
+        "#8a4bb0",
+        "#33153f"
+      ],
+      "note": "Lean and fast. It closes distance before the line can reset.",
+      "affinity": "aether"
+    },
+    {
+      "id": "en-okhrath",
+      "name": "Okhrath",
+      "tier": "elite",
+      "stats": {
+        "hp": 380,
+        "atk": 86,
+        "def": 50,
+        "spd": 76
+      },
+      "skills": [
+        "sk-en-lash",
+        "sk-en-gaze",
+        "sk-en-pulse"
+      ],
+      "portrait": "assets/enemies/okhrath.webp",
+      "portraitSm": "assets/enemies/okhrath-sm.webp",
+      "sprite": "assets/sprites/okhrath.webp",
+      "palette": [
+        "#a05ad0",
+        "#3a1030"
+      ],
+      "note": "Tall, crowned with eyes. It does not walk; it arrives.",
+      "affinity": "neutral"
+    }
+  ]
+}

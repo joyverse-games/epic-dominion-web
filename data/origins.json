@@ -1,0 +1,40 @@
+{
+  "version": "0.3.9",
+  "origins": [
+    {
+      "id": "resonant",
+      "name": "Resonant",
+      "color": "#ffcf5c",
+      "sigil": "resonant",
+      "blurb": "Attuned to the solar lattice. Their bodies hold the note the Fracture struck, and they can still hear it."
+    },
+    {
+      "id": "scientist",
+      "name": "Scientist",
+      "color": "#5ce1e6",
+      "sigil": "scientist",
+      "blurb": "Reason is a weapon. They measure the impossible until it agrees to obey."
+    },
+    {
+      "id": "arcane",
+      "name": "Arcane",
+      "color": "#b48cff",
+      "sigil": "arcane",
+      "blurb": "Keepers of older maths and older words. The rift answers them in a language it should not know."
+    },
+    {
+      "id": "aberrant",
+      "name": "Aberrant",
+      "color": "#ff7f7f",
+      "sigil": "aberrant",
+      "blurb": "The rift rewrote them. What came back is not what went in, and it is still editing."
+    },
+    {
+      "id": "offworld",
+      "name": "Off-World",
+      "color": "#9ad0c2",
+      "sigil": "offworld",
+      "blurb": "Not from here. They will not say where from, only that the Fracture was not an accident."
+    }
+  ]
+}

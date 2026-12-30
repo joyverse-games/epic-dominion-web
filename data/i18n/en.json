@@ -1,0 +1,24 @@
+{
+  "version": "0.3.8",
+  "locale": "en",
+  "direction": "ltr",
+  "note": "Every player-visible prologue string lives here by key. Proper nouns (Tariq, Karnak, Warped Entities) are never translated. Copy is short and plain so it survives translation and a 20-30% expansion.",
+  "strings": {
+    "chapter1.panel1.kicker": "Karnak, deep underground",
+    "chapter1.panel1.title": "The Tablet",
+    "chapter1.panel1.body": "Deep under Karnak, Tariq finds a glowing stone tablet.",
+    "chapter1.panel1.attribution": "NARRATOR",
+    "chapter1.panel2.kicker": "The rift opens",
+    "chapter1.panel2.title": "The Rift",
+    "chapter1.panel2.body": "The tablet opens by itself. A rift tears the air above it and stays open.",
+    "chapter1.panel2.attribution": "NARRATOR",
+    "chapter1.panel3.kicker": "The armor wakes",
+    "chapter1.panel3.title": "The Armor",
+    "chapter1.panel3.body": "Tariq reads the third line aloud. Golden armor rises from the floor and covers him. He does not look at the rift. He watches the door.",
+    "chapter1.panel3.attribution": "NARRATOR",
+    "chapter1.panel4.kicker": "First contact",
+    "chapter1.panel4.title": "Warped Entities",
+    "chapter1.panel4.body": "Three warped entities enter the tunnel. Tariq steps forward. The battle begins.",
+    "chapter1.panel4.attribution": "NARRATOR"
+  }
+}

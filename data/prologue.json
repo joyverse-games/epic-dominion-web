@@ -1,0 +1,43 @@
+{
+  "version": "0.3.9",
+  "chapter": {
+    "id": "ch1",
+    "index": "I",
+    "title": "The Karnak Fracture",
+    "subtitle": "Chapter I"
+  },
+  "panels": [
+    {
+      "id": "p1",
+      "slot": 1,
+      "image": "assets/prologue/panel-1.jpg",
+      "focus": "44% 50%",
+      "fade": 56,
+      "key": "chapter1.panel1"
+    },
+    {
+      "id": "p2",
+      "slot": 2,
+      "image": "assets/prologue/panel-2.jpg",
+      "focus": "58% 50%",
+      "fade": 58,
+      "key": "chapter1.panel2"
+    },
+    {
+      "id": "p3",
+      "slot": 3,
+      "image": "assets/prologue/panel-3.jpg",
+      "focus": "47% 46%",
+      "fade": 66,
+      "key": "chapter1.panel3"
+    },
+    {
+      "id": "p4",
+      "slot": 4,
+      "image": "assets/prologue/panel-4.jpg",
+      "focus": "74% 50%",
+      "fade": 54,
+      "key": "chapter1.panel4"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": "0.3.9",
+  "slots": [
+    {
+      "id": "edge",
+      "name": "Edge",
+      "blurb": "The cut. Aether Shard bound to a striking edge."
+    },
+    {
+      "id": "plate",
+      "name": "Plate",
+      "blurb": "The shell. Shard lattice worn over the chest."
+    },
+    {
+      "id": "core",
+      "name": "Core",
+      "blurb": "The engine. Shard core seated at the sternum."
+    },
+    {
+      "id": "sigil",
+      "name": "Sigil",
+      "blurb": "The word. Shard sigil keyed to an older name."
+    }
+  ],
+  "items": [
+    {
+      "id": "gear-sunforge-edge",
+      "name": "Sunforge Edge",
+      "slot": "edge",
+      "rarity": "epic",
+      "mods": {
+        "atk": 18,
+        "spd": 4
+      },
+      "desc": "Forged in the same heat that woke the Warden."
+    },
+    {
+      "id": "gear-dune-edge",
+      "name": "Dune Edge",
+      "slot": "edge",
+      "rarity": "rare",
+      "mods": {
+        "atk": 12,
+        "spd": 6
+      },
+      "desc": "A duelist's blade, worn thin at the guard."
+    },
+    {
+      "id": "gear-solar-plate",
+      "name": "Solar Plate",
+      "slot": "plate",
+      "rarity": "epic",
+      "mods": {
+        "def": 22,
+        "hp": 140
+      },
+      "desc": "Layered solar plate. Warm to the touch, always."
+    },
+    {
+      "id": "gear-riftglass-core",
+      "name": "Riftglass Core",
+      "slot": "core",
+      "rarity": "rare",
+      "mods": {
+        "atk": 10,
+        "def": 6
+      },
+      "desc": "A shard core that keeps a fraction of the rift's light."
+    },
+    {
+      "id": "gear-sigil-of-noon",
+      "name": "Sigil of Noon",
+      "slot": "sigil",
+      "rarity": "rare",
+      "mods": {
+        "spd": 8,
+        "def": 4
+      },
+      "desc": "One word, cut in shard-glass, that means 'now'."
+    }
+  ]
+}

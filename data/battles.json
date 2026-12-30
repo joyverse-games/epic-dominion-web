@@ -1,0 +1,51 @@
+{
+  "version": "0.3.9",
+  "battles": [
+    {
+      "id": "b1-first-contact",
+      "chapter": "ch1",
+      "name": "First Contact",
+      "env": "karnak-vault",
+      "enemies": [
+        "en-nethral",
+        "en-veyrhal",
+        "en-okhrath"
+      ],
+      "rewards": {
+        "gold": 240,
+        "shards": 12,
+        "xp": 90
+      },
+      "intro": "The tunnel mouth. Three of them are inside the light, and the Warden is alone."
+    }
+  ],
+  "chapters": [
+    {
+      "id": "ch1",
+      "index": "I",
+      "title": "The Karnak Fracture",
+      "summary": "A lid under Karnak comes open and something on the other side notices. Hold the tunnel.",
+      "nodes": [
+        {
+          "id": "n1-prologue",
+          "type": "prologue",
+          "name": "Prologue",
+          "state": "done"
+        },
+        {
+          "id": "n2-first-contact",
+          "type": "battle",
+          "battle": "b1-first-contact",
+          "name": "First Contact",
+          "state": "open"
+        },
+        {
+          "id": "n3-ch2",
+          "type": "locked",
+          "name": "Chapter II",
+          "state": "locked"
+        }
+      ]
+    }
+  ]
+}

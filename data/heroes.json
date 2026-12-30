@@ -1,0 +1,510 @@
+{
+  "version": "0.3.9",
+  "heroes": [
+    {
+      "id": "tariq-el-masry",
+      "name": "Dr. Tariq El-Masry",
+      "title": "Solar Vanguard",
+      "origin": "resonant",
+      "rarity": "legendary",
+      "tags": [
+        "solar",
+        "aether"
+      ],
+      "unlocked": true,
+      "shards": 0,
+      "shardsToUnlock": 0,
+      "stats": {
+        "hp": 1450,
+        "atk": 132,
+        "def": 96,
+        "spd": 104
+      },
+      "skills": [
+        "sk-tariq-1",
+        "sk-tariq-2",
+        "sk-tariq-3",
+        "sk-tariq-4"
+      ],
+      "gear": {
+        "edge": "gear-sunforge-edge",
+        "plate": "gear-solar-plate",
+        "core": null,
+        "sigil": null
+      },
+      "bio": "The man who read the cartouche out loud. The chamber answered by growing solar plate around him, seam by seam, and it has not stopped since. He is a field epigrapher with a doctorate and no memory of the six hours after he translated the third line.",
+      "quote": "I read it out loud. That was the whole ritual.",
+      "portrait": "assets/heroes/tariq.webp",
+      "portraitSm": "assets/heroes/tariq-sm.webp",
+      "sprite": "assets/sprites/tariq.webp",
+      "palette": [
+        "#ffd166",
+        "#ff8a3d"
+      ],
+      "affinity": "solar",
+      "callsign": "SOLARIS"
+    },
+    {
+      "id": "dovrek-thale",
+      "name": "Dovrek Thale",
+      "title": "Seal Reader",
+      "origin": "scientist",
+      "rarity": "epic",
+      "tags": [
+        "relic",
+        "aether"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1180,
+        "atk": 104,
+        "def": 84,
+        "spd": 96
+      },
+      "skills": [
+        "sk-dovrek-1",
+        "sk-dovrek-2",
+        "sk-dovrek-3",
+        "sk-dovrek-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": "gear-riftglass-core",
+        "sigil": null
+      },
+      "bio": "Led the survey that opened the chamber. He reads the cartouche the way other people read weather, and he has been apologising to it since the rift opened.",
+      "quote": "It is not a tomb. It is a lid.",
+      "portrait": "assets/heroes/dovrek.webp",
+      "portraitSm": "assets/heroes/dovrek-sm.webp",
+      "sprite": "assets/sprites/dovrek.webp",
+      "palette": [
+        "#5ce1e6",
+        "#2f8f9d"
+      ],
+      "affinity": "aether"
+    },
+    {
+      "id": "mireth-zelvar",
+      "name": "Mireth Zelvar",
+      "title": "Rift Scribe",
+      "origin": "arcane",
+      "rarity": "epic",
+      "tags": [
+        "rift",
+        "aether"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1050,
+        "atk": 128,
+        "def": 72,
+        "spd": 112
+      },
+      "skills": [
+        "sk-mireth-1",
+        "sk-mireth-2",
+        "sk-mireth-3",
+        "sk-mireth-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": "gear-sigil-of-noon"
+      },
+      "bio": "Last of a line of ward-scribes who kept the lid shut. She wrote the seal her grandmother wrote, and she watched it come apart in her hands.",
+      "quote": "Every seal is a sentence. Every sentence can be edited.",
+      "portrait": "assets/heroes/mireth.webp",
+      "portraitSm": "assets/heroes/mireth-sm.webp",
+      "sprite": "assets/sprites/mireth.webp",
+      "palette": [
+        "#b48cff",
+        "#6d4bd6"
+      ],
+      "affinity": "void"
+    },
+    {
+      "id": "neris-daskar",
+      "name": "Neris Daskar",
+      "title": "Dune Duelist",
+      "origin": "resonant",
+      "rarity": "rare",
+      "tags": [
+        "solar",
+        "iron"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1260,
+        "atk": 126,
+        "def": 88,
+        "spd": 118
+      },
+      "skills": [
+        "sk-neris-1",
+        "sk-neris-2",
+        "sk-neris-3",
+        "sk-neris-4"
+      ],
+      "gear": {
+        "edge": "gear-dune-edge",
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "Ran the western dune circuit until the arenas closed. She fights like the ground is a rumour and she has never once trusted it.",
+      "quote": "Sand moves. Be the thing that does not.",
+      "portrait": "assets/heroes/neris.webp",
+      "portraitSm": "assets/heroes/neris-sm.webp",
+      "sprite": "assets/sprites/neris.webp",
+      "palette": [
+        "#ffcf5c",
+        "#c98a2e"
+      ],
+      "affinity": "neutral"
+    },
+    {
+      "id": "dravik-thurn",
+      "name": "Dravik Thurn",
+      "title": "Field Engineer",
+      "origin": "scientist",
+      "rarity": "rare",
+      "tags": [
+        "iron",
+        "relic"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1520,
+        "atk": 96,
+        "def": 112,
+        "spd": 84
+      },
+      "skills": [
+        "sk-dravik-1",
+        "sk-dravik-2",
+        "sk-dravik-3",
+        "sk-dravik-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": "gear-solar-plate",
+        "core": null,
+        "sigil": null
+      },
+      "bio": "Kept the dig's generators alive for nine years on parts he was not supposed to have. He does not believe in the rift. He believes in load ratings.",
+      "quote": "Nothing out there is stronger than a good weld.",
+      "portrait": "assets/heroes/dravik.webp",
+      "portraitSm": "assets/heroes/dravik-sm.webp",
+      "sprite": "assets/sprites/dravik.webp",
+      "palette": [
+        "#8fd6c9",
+        "#3f6f68"
+      ],
+      "affinity": "neutral"
+    },
+    {
+      "id": "veyra-soln",
+      "name": "Veyra Soln",
+      "title": "Fracture-Born",
+      "origin": "aberrant",
+      "rarity": "rare",
+      "tags": [
+        "rift",
+        "iron"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1600,
+        "atk": 118,
+        "def": 90,
+        "spd": 92
+      },
+      "skills": [
+        "sk-veyra-1",
+        "sk-veyra-2",
+        "sk-veyra-3",
+        "sk-veyra-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": "gear-riftglass-core",
+        "sigil": null
+      },
+      "bio": "Was a survey hand on the night of the Fracture. Something on the other side took an interest in her and has not lost it since. She is still, technically, on the payroll.",
+      "quote": "It grew back. It grew back wrong. It grew back better.",
+      "portrait": "assets/heroes/veyra.webp",
+      "portraitSm": "assets/heroes/veyra-sm.webp",
+      "sprite": "assets/sprites/veyra.webp",
+      "palette": [
+        "#ff7f7f",
+        "#a33d4a"
+      ],
+      "affinity": "void"
+    },
+    {
+      "id": "okhren",
+      "name": "Okhren",
+      "title": "Quiet Visitor",
+      "origin": "offworld",
+      "rarity": "epic",
+      "tags": [
+        "void",
+        "relic"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 980,
+        "atk": 142,
+        "def": 66,
+        "spd": 124
+      },
+      "skills": [
+        "sk-okhren-1",
+        "sk-okhren-2",
+        "sk-okhren-3",
+        "sk-okhren-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "Arrived eleven minutes before the rift opened and stood very still for the eleven minutes after. Asked for a name, it gave a number. The number has been filed.",
+      "quote": "You were not on the manifest.",
+      "portrait": "assets/heroes/okhren.webp",
+      "portraitSm": "assets/heroes/okhren-sm.webp",
+      "sprite": "assets/sprites/okhren.webp",
+      "palette": [
+        "#9ad0c2",
+        "#4a7f76"
+      ],
+      "affinity": "void"
+    },
+    {
+      "id": "zelith-morne",
+      "name": "Zelith Morne",
+      "title": "Moonlit Medic",
+      "origin": "arcane",
+      "rarity": "rare",
+      "tags": [
+        "void",
+        "aether"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1120,
+        "atk": 100,
+        "def": 80,
+        "spd": 100
+      },
+      "skills": [
+        "sk-zelith-1",
+        "sk-zelith-2",
+        "sk-zelith-3",
+        "sk-zelith-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "Ran a night clinic in the workers' quarter. When the rift started taking people, she started keeping the ones it gave back.",
+      "quote": "Nothing that comes back is finished. Hold still.",
+      "portrait": "assets/heroes/zelith.webp",
+      "portraitSm": "assets/heroes/zelith-sm.webp",
+      "sprite": "assets/sprites/zelith.webp",
+      "palette": [
+        "#c9b8ff",
+        "#5b4a9e"
+      ],
+      "affinity": "aether"
+    },
+    {
+      "id": "thuren",
+      "name": "Thuren",
+      "title": "Vault Chassis",
+      "origin": "offworld",
+      "rarity": "epic",
+      "tags": [
+        "iron",
+        "void"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1900,
+        "atk": 112,
+        "def": 128,
+        "spd": 70
+      },
+      "skills": [
+        "sk-thuren-1",
+        "sk-thuren-2",
+        "sk-thuren-3",
+        "sk-thuren-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "One of four chassis built to guard the lid from the inside. It is the only one that is still answering. Its siblings are on the other side of the door it is holding.",
+      "quote": "GUARD DUTY. ELAPSED: UNKNOWN.",
+      "portrait": "assets/heroes/thuren.webp",
+      "portraitSm": "assets/heroes/thuren-sm.webp",
+      "sprite": "assets/sprites/thuren.webp",
+      "palette": [
+        "#a8c7d6",
+        "#42576a"
+      ],
+      "affinity": "neutral"
+    },
+    {
+      "id": "ravik-draal",
+      "name": "Ravik Draal",
+      "title": "Ash Cartographer",
+      "origin": "aberrant",
+      "rarity": "rare",
+      "tags": [
+        "rift",
+        "solar"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1300,
+        "atk": 120,
+        "def": 86,
+        "spd": 98
+      },
+      "skills": [
+        "sk-ravik-1",
+        "sk-ravik-2",
+        "sk-ravik-3",
+        "sk-ravik-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "Maps the rift for a living, which means walking into it and coming back with notes. His skin has been ash-grey since the third trip and he has stopped mentioning it.",
+      "quote": "The far side has weather. I have drawn it.",
+      "portrait": "assets/heroes/ravik.webp",
+      "portraitSm": "assets/heroes/ravik-sm.webp",
+      "sprite": "assets/sprites/ravik.webp",
+      "palette": [
+        "#ffb27f",
+        "#8a4b2e"
+      ],
+      "affinity": "solar"
+    },
+    {
+      "id": "ivara-sarn",
+      "name": "Ivara Sarn",
+      "title": "Ledger of Miracles",
+      "origin": "scientist",
+      "rarity": "rare",
+      "tags": [
+        "relic",
+        "aether"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 40,
+      "stats": {
+        "hp": 1080,
+        "atk": 110,
+        "def": 78,
+        "spd": 106
+      },
+      "skills": [
+        "sk-ivara-1",
+        "sk-ivara-2",
+        "sk-ivara-3",
+        "sk-ivara-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "Accountant to the survey, then quartermaster to whatever this is now. She catalogs everything the rift produces and charges it against the expedition budget.",
+      "quote": "Miracles are fine. Miracles with receipts are better.",
+      "portrait": "assets/heroes/ivara.webp",
+      "portraitSm": "assets/heroes/ivara-sm.webp",
+      "sprite": "assets/sprites/ivara.webp",
+      "palette": [
+        "#7fe0d2",
+        "#2c6f72"
+      ],
+      "affinity": "neutral"
+    },
+    {
+      "id": "sevran-vaal",
+      "name": "Sevran Vaal",
+      "title": "Stormwright",
+      "origin": "resonant",
+      "rarity": "legendary",
+      "tags": [
+        "aether",
+        "solar"
+      ],
+      "unlocked": false,
+      "shards": 0,
+      "shardsToUnlock": 60,
+      "stats": {
+        "hp": 1350,
+        "atk": 138,
+        "def": 92,
+        "spd": 116
+      },
+      "skills": [
+        "sk-sevran-1",
+        "sk-sevran-2",
+        "sk-sevran-3",
+        "sk-sevran-4"
+      ],
+      "gear": {
+        "edge": null,
+        "plate": null,
+        "core": null,
+        "sigil": null
+      },
+      "bio": "A resonant who learned to hold a charge instead of releasing it. He was three valleys away when the Fracture hit and he felt it in his teeth.",
+      "quote": "Give me a second. I am gathering something.",
+      "portrait": "assets/heroes/sevran.webp",
+      "portraitSm": "assets/heroes/sevran-sm.webp",
+      "sprite": "assets/sprites/sevran.webp",
+      "palette": [
+        "#ffe08a",
+        "#d1652f"
+      ],
+      "affinity": "aether"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": "0.3.9",
+  "chapters": [
+    {
+      "id": "ch2",
+      "index": "II",
+      "title": "The Tunnel Mouth",
+      "subtitle": "Chapter II",
+      "unlocks": "dovrek-thale",
+      "cards": [
+        {
+          "kicker": "Forty metres down, still warm",
+          "title": "A Second Reader",
+          "body": "Dovrek Thale comes down the tunnel with a survey lamp and a case of instruments. He looks at the rift for a long time, then writes one word in his book: stable."
+        },
+        {
+          "kicker": "The wall answers",
+          "title": "The Second Cartouche",
+          "body": "The three entities are not the only thing that came through. A second cartouche is set into the tunnel wall, and it is answering the first, line for line, in the same hand."
+        },
+        {
+          "kicker": "Dovrek joins the squad",
+          "title": "Seal Reader",
+          "body": "Dovrek reads the second cartouche aloud. The plate closes over the burn the light leaves on his arm and stays closed. He picks up his pick and says he is ready."
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "index": "III",
+      "title": "The Sealed Door",
+      "subtitle": "Chapter III",
+      "unlocks": "mireth-zelvar",
+      "cards": [
+        {
+          "kicker": "The end of the tunnel",
+          "title": "Written Shut",
+          "body": "The tunnel ends at a door that was sealed from the inside. Mireth Zelvar is sitting against it, drawing the seal over and over on the stone until the lines come out right."
+        },
+        {
+          "kicker": "It is not a lock",
+          "title": "A Sentence",
+          "body": "She says the seal is not a lock. It is a sentence, and the rift is reading it. Every line she redraws buys the door another hour."
+        },
+        {
+          "kicker": "The trio stands",
+          "title": "Held",
+          "body": "Tariq, Dovrek and Mireth stand at the door together. The Karnak Fracture is held. Above them, the Operations Room lights come on for the first time in three thousand years."
+        }
+      ]
+    }
+  ]
+}
