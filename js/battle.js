@@ -110,29 +110,70 @@ export class Battle {
   mount() {
     const root = this.root;
     root.innerHTML = '';
+    const chapter = Data.chapterById && Data.chapterById.get(this.battle.chapter);
+    this.roundEl = h('b', { class: 'turnq__round-v', text: '1' });
     this.headEl = h('div', { class: 'battle-head' }, [
-      h('span', { class: 'battle-head__k', text: 'Round 1' }),
-      h('span', { class: 'battle-head__v', text: this.battle.name })
+      h('span', { class: 'battle-head__v', text: this.battle.name + (chapter ? ' \u00b7 ' + chapter.title : '') })
     ]);
     this.railEl = h('div', { class: 'turnrail', 'aria-label': 'Turn order' });
+    this.topEl = h('div', { class: 'btop' }, [
+      h('div', { class: 'turnq' }, [
+        h('div', { class: 'turnq__round' }, [
+          h('span', { class: 'turnq__round-k', text: 'Round' }),
+          this.roundEl
+        ]),
+        this.railEl
+      ]),
+      this.headEl
+    ]);
 
     this.bgEl = h('div', { class: 'bscene__bg' });
     this.floorEl = h('div', { class: 'bscene__floor' });
     this.slotsEl = h('div', { class: 'bscene__slots' });
     this.floatersEl = h('div', { class: 'bscene__fx' });
+    this.bannerEl = h('div', { class: 'tbanner', 'aria-live': 'polite' }, [
+      h('span', { class: 'tbanner__k', text: 'Target selected' }),
+      h('span', { class: 'tbanner__n' }),
+      h('span', { class: 'tbanner__v' })
+    ]);
     this.sceneEl = h('div', { class: 'bscene' }, [
       this.bgEl,
       this.floorEl,
       h('div', { class: 'bscene__vignette' }),
       this.slotsEl,
+      this.bannerEl,
       this.floatersEl
     ]);
     this.fieldEl = h('div', { class: 'field' }, this.sceneEl);
     this.logEl = h('div', { class: 'logline' });
-    this.actEl = h('div', { class: 'actbar' });
-    root.append(this.headEl, this.railEl, this.fieldEl, this.logEl, this.actEl);
+    this.actEl = h('div', { class: 'dock__body' });
+    this.dockEl = h('div', { class: 'dock' }, [this.affinityLegend(), this.actEl]);
+    root.append(this.topEl, this.fieldEl, this.logEl, this.dockEl);
     this.buildStage();
     this.render();
+  }
+
+  /* Type 1 Solar -> Type 2 Void -> Type 3 Aether -> Type 1, read from the
+     affinity data so the strip can never drift from the plates. */
+  affinityLegend() {
+    const order = ['solar', 'void', 'aether'];
+    const items = [];
+    const item = (id, loop) => {
+      const a = affinityOf(id);
+      return h('span', { class: 'affbar__t aff--' + id + (loop ? ' is-loop' : '') }, [
+        h('span', { class: 'affbar__ico', text: a.glyph }),
+        h('b', { class: 'affbar__k', text: 'TYPE ' + (a.type || (order.indexOf(id) + 1)) }),
+        h('span', { class: 'affbar__n', text: loop ? a.name.toUpperCase() : a.name.toUpperCase() })
+      ]);
+    };
+    order.forEach((id) => {
+      items.push(item(id, false));
+      items.push(h('span', { class: 'affbar__arrow', 'aria-hidden': 'true', text: '\u2192' }));
+    });
+    /* the chain closes on itself: a return glyph says that without repeating
+       TYPE 1 SOLAR, which read as a duplicate entry */
+    items.push(h('span', { class: 'affbar__loop', 'aria-hidden': 'true', text: '\u21ba' }));
+    return h('div', { class: 'affbar', 'aria-label': 'Type affinity chain: solar beats void, void beats aether, aether beats solar' }, items);
   }
 
   /* Build the six real slots once; later renders update them in place so
@@ -141,28 +182,38 @@ export class Battle {
     clear(this.slotsEl);
     this.nodeByUid = new Map();
     const make = (unit, slot) => {
+      const aff = affinityOf(unit.affinity);
       const node = h('div', {
         class: 'slot slot--' + unit.side + ' slot--' + slot,
         dataset: { uid: unit.uid }
       }, [
-        h('div', { class: 'slot__ring' }),
+        h('div', { class: 'slot__ring', 'aria-hidden': 'true' }, [
+          h('span', { class: 'slot__glyph', text: aff.glyph })
+        ]),
+        h('div', { class: 'slot__reticle', 'aria-hidden': 'true' }),
         h('div', { class: 'fighter' }, [
+          h('div', { class: 'fighter__plate' }, [
+            h('div', { class: 'plate__top' }, [
+              h('span', {
+                class: 'aff aff--' + (unit.affinity || 'neutral') + ' aff--plate',
+                title: aff.name + ' affinity',
+                text: aff.glyph
+              }),
+              h('span', { class: 'fighter__name', text: this.shortName(unit), title: unit.name }),
+              unit.side === 'ally' ? h('span', { class: 'fighter__lvl', text: 'LV ' + (unit.level || 1) }) : null
+            ]),
+            h('div', { class: 'fighter__hprow' }, [
+              h('div', { class: 'bar bar--hp' }, h('div', { class: 'bar__fill' })),
+              h('span', { class: 'fighter__hpnum' }, [
+                h('span', { class: 'fighter__hpcur', text: String(Math.round(unit.hp)) }),
+                h('span', { class: 'fighter__hpmax', text: ' / ' + unit.maxHp })
+              ])
+            ])
+          ]),
           h('img', {
             class: 'fighter__sprite', src: unit.sprite, alt: unit.name,
             draggable: 'false', decoding: 'async'
-          }),
-          h('div', { class: 'fighter__plate' }, [
-            h('span', {
-              class: 'aff aff--' + (unit.affinity || 'neutral') + ' aff--plate',
-              title: affinityOf(unit.affinity).name + ' affinity',
-              text: affinityOf(unit.affinity).glyph
-            }),
-            h('div', { class: 'fighter__row' }, [
-              h('span', { class: 'fighter__origin', style: { background: unit.originColor, boxShadow: '0 0 6px ' + unit.originColor } }),
-              h('span', { class: 'fighter__name', text: this.shortName(unit), title: unit.name + ' - ' + affinityOf(unit.affinity).name + ' affinity' })
-            ]),
-            h('div', { class: 'bar bar--hp' }, h('div', { class: 'bar__fill' }))
-          ])
+          })
         ]),
         h('span', { class: 'slot__aff' }),
         h('button', {
@@ -177,8 +228,15 @@ export class Battle {
     this.allies.forEach((u, i) => make(u, 'a' + (i + 1)));
     this.enemies.forEach((u, i) => make(u, 'e' + (i + 1)));
     for (let i = this.allies.length; i < 3; i++) {
-      this.slotsEl.append(h('div', { class: 'slot slot--ally slot--a' + (i + 1) + ' slot--empty' },
-        h('div', { class: 'slot__ring' })));
+      this.slotsEl.append(h('div', { class: 'slot slot--ally slot--a' + (i + 1) + ' slot--empty' }, [
+        h('div', { class: 'slot__ring', 'aria-hidden': 'true' }),
+        /* one state, one label: the placeholder is appended for every squad slot that
+           has no hero in it, and there is no separate locked state in the data. The
+           lock glyph and the second word described the same condition twice. */
+        h('div', { class: 'empty__tag' }, [
+          h('b', { class: 'empty__k', text: 'Empty slot' })
+        ])
+      ]));
     }
     this.slotsEl.append(
       h('span', { class: 'field__label field__label--ally', text: 'YOUR SQUAD' }),
@@ -666,10 +724,7 @@ export class Battle {
   /* ---------- rendering ---------- */
   render() {
     if (!this.fieldEl) return;
-    if (this.headEl) {
-      const k = this.headEl.querySelector('.battle-head__k');
-      if (k) k.textContent = 'Round ' + Math.max(1, this.round);
-    }
+    if (this.roundEl) this.roundEl.textContent = String(Math.max(1, this.round));
     this.renderRail();
     this.renderField();
     if (this.phase === 'choose' || this.phase === 'target' || this.phase === 'enemy' || this.phase === 'over') this.renderAction();
@@ -685,9 +740,9 @@ export class Battle {
         class: 'tchip' + (isNow ? ' is-now' : '') + (unit.alive ? '' : ' is-dead'),
         title: unit.name
       }, [
-        h('img', { src: unit.portraitSm || unit.portrait, alt: '' }),
+        h('img', { src: unit.sprite || unit.portrait, alt: '' }),
         h('span', { class: 'tchip__side tchip__side--' + (unit.side === 'ally' ? 'ally' : 'enemy') }),
-        isNow ? h('span', { class: 'tchip__now', text: 'NOW' }) : null
+        /* the current unit is marked by the gold bar under the frame (CSS), not a word */
       ]);
       this.railEl.append(chip);
     });
@@ -731,12 +786,41 @@ export class Battle {
         }
       }
       node.classList.toggle('is-preview', !!(unit.side === 'enemy' && this.previewUid === unit.uid && this.phase !== 'target'));
+      const hpNum = node.querySelector('.fighter__hpnum');
+      if (hpNum) {
+        /* current and max are separate spans so the figure can outweigh the cap */
+        const cur = hpNum.querySelector('.fighter__hpcur'), mx = hpNum.querySelector('.fighter__hpmax');
+        if (cur && mx) { cur.textContent = String(Math.round(unit.hp)); mx.textContent = ' / ' + unit.maxHp; }
+        else hpNum.textContent = Math.round(unit.hp) + ' / ' + unit.maxHp;
+      }
       const hit = node.querySelector('.slot__hit');
       if (hit) hit.setAttribute('aria-label', unit.name + ', ' + Math.round(unit.hp) + ' of ' + unit.maxHp + ' HP');
     }
     if (this.sceneEl && this.active) {
       this.sceneEl.classList.toggle('is-ally-turn', this.active.side === 'ally');
       this.sceneEl.classList.toggle('is-enemy-turn', this.active.side === 'enemy');
+    }
+    /* reticle + the target banner, both driven by the live target and the
+       affinity triangle rather than by a fixed string */
+    const tgt = this.phase === 'over' ? null : this.previewTarget();
+    const me = this.active || this.allies[0];
+    const live = tgt && tgt.alive && me ? tgt : null;
+    if (this.nodeByUid) {
+      for (const unit of this.units) {
+        const node = this.nodeByUid.get(unit.uid);
+        if (node) node.classList.toggle('is-targeted', !!(live && live.uid === unit.uid && unit.alive));
+      }
+    }
+    if (this.bannerEl) {
+      if (live) {
+        const vs = affinityVs(me.affinity, live.affinity);
+        const word = vs.kind === 'adv' ? 'Critical advantage' : vs.kind === 'res' ? 'Resisted' : 'Neutral';
+        this.bannerEl.className = 'tbanner is-on tbanner--' + vs.kind;
+        this.bannerEl.querySelector('.tbanner__n').textContent = live.name || '';
+        this.bannerEl.querySelector('.tbanner__v').textContent = word;
+      } else {
+        this.bannerEl.className = 'tbanner';
+      }
     }
   }
 
@@ -774,7 +858,8 @@ export class Battle {
     const cd = (unit.cd && unit.cd[skill.id]) || 0;
     const early = !!(skill.minTurn && (unit.turnCount || 0) < skill.minTurn);
     const off = cd > 0 || early || this.busy || this.over;
-    const rangeLabel = { melee: 'Melee', ranged: 'Ranged', self: 'Self', support: 'Ally', group: 'Group', ultimate: 'Ultimate' }[skill.range] || 'Melee';
+    const type = this.skillType(skill);
+    const meta = this.skillMeta(skill);
     const art = skill.iconArt
       ? h('img', { class: 'scard__art', src: skill.iconArt, alt: '', draggable: 'false' })
       : h('span', { class: 'scard__glyph' }, svgIcon(skill.icon || 'spark'));
@@ -783,7 +868,7 @@ export class Battle {
       class: 'scard scard--' + (skill.range || 'melee') + (off ? ' is-off' : '') + (cd ? ' is-cooling' : '') + (early ? ' is-locked' : ''),
       type: 'button',
       dataset: { skill: skill.id },
-      'aria-label': skill.name + ', ' + rangeLabel + (early ? ', locked until turn ' + skill.minTurn : cd ? ', recharging ' + cd + (cd > 1 ? ' turns' : ' turn') : ', ready'),
+      'aria-label': skill.name + ', ' + type + ', ' + meta + (early ? ', locked until turn ' + skill.minTurn : cd ? ', recharging ' + cd + (cd > 1 ? ' turns' : ' turn') : ', ready'),
       onclick: () => {
         if (early) { toast(skill.name + ' unlocks on turn ' + skill.minTurn); return; }
         if (cd) { toast(skill.name + ' recharging - ' + cd + ' turn' + (cd > 1 ? 's' : '')); return; }
@@ -791,18 +876,48 @@ export class Battle {
         this.chooseSkill(skill.id);
       }
     }, [
-      h('span', { class: 'scard__top' }, [art]),
-      h('span', { class: 'scard__name', text: skill.name }),
-      exp ? h('span', { class: 'scard__dmg scard__dmg--' + exp.kind }, [
-        h('b', { text: exp.text }),
-        h('i', { text: exp.aff.kind === 'neutral' ? '\u2013' : exp.aff.glyph })
-      ]) : null,
-      h('span', { class: 'scard__foot' }, [
-        h('span', { class: 'scard__range', text: rangeLabel }),
-        h('span', { class: 'scard__cd' + (cd ? ' is-hot' : (early ? ' is-short' : ' is-ready')), text: early ? 'LOCKED' : (cd ? cd + 'T' : 'READY') })
+      h('span', { class: 'scard__ico' }, [art]),
+      h('span', { class: 'scard__txt' }, [
+        h('span', { class: 'scard__name', text: skill.name }),
+        h('span', { class: 'scard__meta', text: type + ' \u00b7 ' + (early
+          ? 'LOCKED T' + skill.minTurn
+          : (skill.cooldown ? skill.cooldown + 'T COOLDOWN' : '0T COOLDOWN')) }),
+        h('span', { class: 'scard__dmg' + (exp ? ' scard__dmg--' + exp.kind : ''), text: meta })
       ]),
       cd ? h('span', { class: 'scard__veil', text: String(cd) }) : null
     ]);
+  }
+
+  /* Card type word, from the skill itself. */
+  skillType(skill) {
+    if (skill.range === 'ultimate') return 'ULTIMATE';
+    if (skill.kind === 'shield') return 'SHIELD';
+    if (skill.range === 'group' || /enemies/.test(skill.target || '')) return 'AOE';
+    if (skill.range === 'self') return 'SELF';
+    if (skill.range === 'support') return 'ALLY';
+    if (skill.range === 'ranged') return 'RANGED';
+    return 'MELEE';
+  }
+
+  /* The effect line, from the skill's own numbers. Nothing here is hand-written
+     per skill, so a balance change moves the card with it. */
+  skillMeta(skill) {
+    if (skill.kind === 'shield') {
+      const bits = [];
+      if (skill.absorb) bits.push(skill.absorb + ' SHIELD');
+      if (skill.dr) bits.push(Math.round(skill.dr * 100) + '% REDUCTION');
+      return bits.join(' \u00b7 ') || 'SHIELD';
+    }
+    if (skill.kind !== 'damage') return (skill.kind || 'EFFECT').toUpperCase();
+    const bits = [];
+    if (skill.dmgMin || skill.dmgMax) {
+      bits.push((skill.dmgMin || skill.dmgMax) + '\u2013' + (skill.dmgMax || skill.dmgMin) + ' DMG');
+    }
+    if (skill.target === 'enemies-2-3') bits.push('2\u20133 TARGETS');
+    if (skill.hits > 1) bits.push('\u00d7' + skill.hits);
+    if (skill.effect === 'stun') bits.push('STUN');
+    if (skill.effect === 'weaken') bits.push('WEAKEN');
+    return bits.join(' \u00b7 ');
   }
 
   renderAction() {
@@ -813,10 +928,10 @@ export class Battle {
     if (this.phase === 'target') {
       const skill = this.pendingSkill;
       this.actEl.append(
-        h('div', { class: 'actbar__head' }, [
-          h('div', { class: 'actbar__who' }, [
-            h('span', { class: 'actbar__name', text: skill.name }),
-            h('span', { class: 'actbar__nums', text: skill.target === 'enemy' ? 'Select a target' : 'Select an ally' })
+        h('div', { class: 'dock__head' }, [
+          h('div', { class: 'dock__who' }, [
+            h('span', { class: 'dock__name', text: skill.name }),
+            h('span', { class: 'dock__hint', text: skill.target === 'enemy' ? 'Select a target' : 'Select an ally' })
           ]),
           h('button', { class: 'btn btn--ghost btn--sm', type: 'button', onclick: () => this.cancelTarget() }, 'Cancel')
         ])
@@ -825,62 +940,48 @@ export class Battle {
     }
 
     if (unit.side !== 'ally') {
-      this.actEl.append(h('div', { class: 'actbar__head' }, [
-        h('div', { class: 'actbar__who' }, [
-          h('span', { class: 'actbar__name', text: unit.name }),
-          h('span', { class: 'actbar__nums', text: this.phase === 'over' ? 'Battle over' : 'Acting' })
+      this.actEl.append(h('div', { class: 'dock__head' }, [
+        h('div', { class: 'dock__who' }, [
+          h('span', { class: 'dock__name', text: unit.name }),
+          h('span', { class: 'dock__hint', text: this.phase === 'over' ? 'Battle over' : 'Acting' })
         ])
       ]));
       return;
     }
 
     const syn = this.synergy(unit);
-    const hpPct = pct(unit.hp, unit.maxHp);
     const skills = unit.skills;
-
-    const main = h('div', { class: 'actbar__main' }, [
-      h('div', { class: 'actbar__head' }, [
-        h('div', { class: 'actbar__who' }, [
-          h('span', { class: 'actbar__name', text: unit.name }),
-          h('span', { class: 'actbar__nums', text: Math.round(unit.hp) + '/' + unit.maxHp + ' HP' })
-        ]),
-        syn.tags.length ? h('span', { class: 'synergy' }, [
-          h('span', { class: 'synergy__dot' }),
-          'Synergy ' + syn.tags.join(' + ')
-        ]) : null
-      ]),
-      h('div', { class: 'actbar__bars' }, [
-        h('div', {}, [
-          h('div', { class: 'actbar__label', text: 'HP ' + Math.round(unit.hp) + ' / ' + unit.maxHp }),
-          h('div', { class: 'bar bar--hp' + (hpPct < 30 ? ' is-low' : '') }, h('div', { class: 'bar__fill', style: { width: hpPct + '%' } }))
-        ])
-      ])
-    ]);
-
     const prev = this.previewTarget();
-    if (prev) {
-      const vs = affinityVs(unit.affinity, prev.affinity);
-      main.querySelector('.actbar__head').append(
-        h('button', {
-          class: 'actbar__tgt', type: 'button', title: 'Tap a hostile to preview damage against it',
-          onclick: () => {
-            const pool = this.aliveEnemies();
-            const i = pool.findIndex((u) => u.uid === prev.uid);
-            this.previewUid = pool[(i + 1) % pool.length].uid;
-            this.render();
-          }
-        }, [
-          h('span', { class: 'actbar__tgt-name', text: (prev.name || '').split(' ')[0] }),
-          h('span', { class: 'aff aff--' + prev.affinity, title: affinityOf(prev.affinity).name + ' affinity' }, [
-            h('b', { text: affinityOf(prev.affinity).glyph })
-          ]),
-          h('span', { class: 'actbar__tgt-vs aff--' + vs.kind, text: vs.kind === 'adv' ? 'CRIT' : vs.kind === 'res' ? 'RESIST' : 'NEUTRAL' })
-        ])
-      );
-    }
+    const vs = prev ? affinityVs(unit.affinity, prev.affinity) : null;
+
+    const head = h('div', { class: 'dock__head' }, [
+      h('div', { class: 'dock__who' }, [
+        h('span', { class: 'dock__name', text: unit.name }),
+        h('span', { class: 'dock__hint', text: 'Choose a skill' })
+      ]),
+      syn.tags.length ? h('span', { class: 'synergy' }, [
+        h('span', { class: 'synergy__dot' }),
+        'Synergy ' + syn.tags.join(' + ')
+      ]) : null,
+      prev && vs ? h('button', {
+        class: 'dock__vs', type: 'button', title: 'Tap to cycle the previewed target',
+        onclick: () => {
+          const pool = this.aliveEnemies();
+          const i = pool.findIndex((u) => u.uid === prev.uid);
+          this.previewUid = pool[(i + 1) % pool.length].uid;
+          this.render();
+        }
+      }, [
+        h('span', { class: 'dock__vs-k', text: 'VS' }),
+        h('span', { class: 'dock__vs-n', text: prev.name }),
+        h('span', { class: 'dock__vs-v aff--' + vs.kind, text: vs.kind === 'adv' ? 'CRIT' : vs.kind === 'res' ? 'RESIST' : 'NEUTRAL' }),
+        h('span', { class: 'dock__vs-cyc', 'aria-hidden': 'true', text: '\u2039 \u203a' })
+      ]) : null
+    ]);
+    this.actEl.append(head);
 
     const row = h('div', { class: 'skillrow' }, skills.map((sk) => this.skillCard(unit, sk)));
-    this.actEl.append(main, row);
+    this.actEl.append(row);
   }
 
   openSkillSheet(skills) {
@@ -1030,47 +1131,87 @@ export class Battle {
     return at || null;
   }
 
-  /* A copy of the hero sprite that lives above the slots and can leave its box. */
-  flyer(actor, at, scale) {
+  /* The ground point of a unit: the feet of its sprite, in fxstage coordinates. */
+  groundOf(unit) {
+    const node = this.nodeByUid && this.nodeByUid.get(unit.uid);
+    if (!node || !this.floatersEl) return null;
+    const fr = this.floatersEl.getBoundingClientRect();
+    const sp = node.querySelector('.fighter__sprite');
+    const r = (sp || node).getBoundingClientRect();
+    return { x: r.left - fr.left + r.width / 2, y: r.top - fr.top + r.height, w: r.width, h: r.height };
+  }
+
+  /* The rig. A root anchored at the ground point (feet), a body layer whose
+     pivot is the shoulder, and a shadow that stays on the floor so the eye is
+     told when he is airborne. No scale is ever applied to the body: a size
+     change reads as a distortion even when the matrix is honest. There is no
+     solaris-parts.json, so this layered fallback is the product, not a stub. */
+  rigOf(actor, at) {
     const layer = this.fxLayer();
     if (!layer || !at) return null;
-    const wrap = h('div', {
-      class: 'fxflyer',
-      style: { left: at.x + 'px', top: at.y + 'px', width: (110 * (scale || 1)) + 'px' }
-    });
+    const root = h('div', { class: 'fxrig', style: { left: at.x + 'px', top: at.y + 'px', width: at.w + 'px' } });
+    const body = h('div', { class: 'fxrig__body' });
     const img = h('img', { class: 'fxflyer__img', src: actor.sprite, alt: '', draggable: 'false' });
-    wrap.append(img);
+    body.append(img);
+    root.append(body);
+    const shadow = h('div', { class: 'fxrig__shadow', style: { left: at.x + 'px', top: (at.y + 7) + 'px', width: Math.round(at.w * 0.72) + 'px' } });
     const trail = h('div', { class: 'fxtrail', style: { left: at.x + 'px', top: at.y + 'px' } });
-    layer.append(trail, wrap);
-    return { wrap, img, trail, layer };
+    layer.append(trail, shadow, root);
+    return { root, body, img, shadow, trail, layer, at };
   }
 
   rushFlight(actor, target) {
-    const from = this.centreOf(actor, 0.52);
-    const to = this.centreOf(target, 0.48);
-    const rec = { from, to, ms: 0, swingMs: 140, hitStopMs: 70 };
+    const from = this.groundOf(actor);
+    const to = this.groundOf(target);
+    const rec = { from, to, ms: 0, swingMs: 240, hitStopMs: 70, clamp: [-12, 18] };
+    this.slotsEl && [...this.slotsEl.querySelectorAll('.slot.is-airborne')].forEach((n) => n.classList.remove('is-airborne'));
     window.__epicFlight = rec;
     if (prefersReducedMotion() || !from || !to) {
       this.slashArc(target);
       return { impact: Promise.resolve(), home: Promise.resolve() };
     }
-    const fly = this.flyer(actor, from, 1);
-    if (!fly) { this.slashArc(target); return { impact: Promise.resolve(), home: Promise.resolve() }; }
+    const rig = this.rigOf(actor, from);
+    if (!rig) { this.slashArc(target); return { impact: Promise.resolve(), home: Promise.resolve() }; }
     const homeNode = this.nodeByUid.get(actor.uid);
     const homeFighter = homeNode && homeNode.querySelector('.fighter');
     if (homeFighter) homeFighter.classList.add('is-airborne');   // one hero, not two
+    /* his name and health stay on the slot, so while he is off it they dim rather
+       than float over an empty patch of floor - 0.45 and nothing else moves */
+    if (homeNode) homeNode.classList.add('is-airborne');
 
-    const dx = to.x - from.x;
+    /* He stops at the target's near edge, not inside it: his own width sets how
+       far short he lands, so his feet are on the floor beside the enemy instead
+       of planted on its chest. */
+    const dir = Math.sign(to.x - from.x) || 1;
+    const nearEdge = to.x - dir * (to.w / 2);          // the target's edge facing him
+    const dx = nearEdge - dir * (from.w / 2 - 6) - from.x;   // 6px of contact, no more
     const dy = to.y - from.y;
-    const lift = Math.min(46, 18 + Math.abs(dx) * 0.16);
+    const lift = Math.min(42, 16 + Math.abs(dx) * 0.14);
+    const lean = (deg) => Math.max(-12, Math.min(18, deg));   // a hard clamp, not a target
+    const base = 'translate(-50%,-100%)';
     const t0 = performance.now();
 
-    const go = fly.wrap.animate([
-      { transform: 'translate(-50%,-50%) translate(0px,0px) scale(1)', opacity: 1 },
-      { transform: `translate(-50%,-50%) translate(${dx * 0.45}px, ${dy * 0.45 - lift}px) scale(1.06)`, offset: 0.45 },
-      { transform: `translate(-50%,-50%) translate(${dx}px, ${dy}px) scale(1.1)`, opacity: 1 }
+    const go = rig.root.animate([
+      { transform: base + ' translate(0px, 0px)' },
+      { transform: base + ' translate(' + (dx * 0.52) + 'px, ' + (-lift) + 'px)', offset: 0.5 },
+      { transform: base + ' translate(' + dx + 'px, ' + dy + 'px)' }
     ], { duration: 230, easing: 'cubic-bezier(.3,.7,.35,1)', fill: 'forwards' });
-    fly.trail.animate([
+
+    rig.body.animate([
+      { transform: 'rotate(' + lean(-7) + 'deg)' },
+      { transform: 'rotate(' + lean(-2) + 'deg)', offset: 0.55 },
+      { transform: 'rotate(0deg)' }
+    ], { duration: 230, easing: 'ease-out', fill: 'forwards' });
+
+    /* the shadow stays on the floor and shrinks while he is up, so the four
+       points always say which of the two states he is in: standing or airborne */
+    rig.shadow.animate([
+      { transform: 'translate(-50%,-50%) translateX(0px) scale(1)', opacity: 0.34 },
+      { transform: 'translate(-50%,-50%) translateX(' + (dx * 0.52) + 'px) scale(0.58)', opacity: 0.13, offset: 0.5 },
+      { transform: 'translate(-50%,-50%) translateX(' + dx + 'px) scale(1)', opacity: 0.34 }
+    ], { duration: 230, easing: 'cubic-bezier(.3,.7,.35,1)', fill: 'forwards' });
+
+    rig.trail.animate([
       { opacity: 0, transform: 'translate(-50%,-50%) scale(0.6)' },
       { opacity: 0.9, offset: 0.3 },
       { opacity: 0 }
@@ -1078,12 +1219,16 @@ export class Battle {
 
     const impact = go.finished.then(async () => {
       rec.ms = Math.round(performance.now() - t0);
-      /* the swing itself: an explicit pivot of the body and blade, -35deg to +65deg */
-      const swing = fly.img.animate(
-        [{ transform: 'rotate(-35deg)' }, { transform: 'rotate(65deg)' }],
-        { duration: 140, easing: 'cubic-bezier(.35,0,.65,1)', fill: 'forwards' }
-      );
+      /* The slash is the arc's job. The body leans into it and does nothing
+         else: +18 at the strike, -6 on the recoil, back to 0. */
+      const swing = rig.body.animate([
+        { transform: 'rotate(0deg)' },
+        { transform: 'rotate(' + lean(18) + 'deg)', offset: 0.32 },
+        { transform: 'rotate(' + lean(-6) + 'deg)', offset: 0.66 },
+        { transform: 'rotate(0deg)' }
+      ], { duration: 240, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
       this.slashArc(target);
+      this.flinch(target, dir);
       await swing.finished;
       this.hitStop(70);
       this.shake(70);
@@ -1091,17 +1236,43 @@ export class Battle {
     });
 
     const home = impact.then(async () => {
-      const back = fly.wrap.animate([
-        { transform: `translate(-50%,-50%) translate(${dx}px, ${dy}px) scale(1.1)`, opacity: 1 },
-        { transform: `translate(-50%,-50%) translate(${dx * 0.5}px, ${dy * 0.5 - lift * 0.8}px) scale(1.05)`, offset: 0.5 },
-        { transform: 'translate(-50%,-50%) translate(0px,0px) scale(1)', opacity: 1 }
+      const back = rig.root.animate([
+        { transform: base + ' translate(' + dx + 'px, ' + dy + 'px)' },
+        { transform: base + ' translate(' + (dx * 0.48) + 'px, ' + (dy - lift * 0.8) + 'px)', offset: 0.5 },
+        { transform: base + ' translate(0px, 0px)' }
+      ], { duration: 210, easing: 'cubic-bezier(.4,.1,.6,1)', fill: 'forwards' });
+      rig.shadow.animate([
+        { transform: 'translate(-50%,-50%) translateX(' + dx + 'px) scale(1)', opacity: 0.34 },
+        { transform: 'translate(-50%,-50%) translateX(' + (dx * 0.48) + 'px) scale(0.6)', opacity: 0.14, offset: 0.5 },
+        { transform: 'translate(-50%,-50%) translateX(0px) scale(1)', opacity: 0.34 }
       ], { duration: 210, easing: 'cubic-bezier(.4,.1,.6,1)', fill: 'forwards' });
       await back.finished;
-      fly.wrap.remove();
-      fly.trail.remove();
+      rig.root.remove();
+      rig.shadow.remove();
+      rig.trail.remove();
       if (homeFighter) homeFighter.classList.remove('is-airborne');
+      if (homeNode) homeNode.classList.remove('is-airborne');
     });
     return { impact, home };
+  }
+
+  /* The receiving end. The target is shoved away from the blow and rocks back,
+     then settles. Driven by an animation rather than a timer so it resets on
+     its own finish and cannot leave a moved node behind. A slash with no
+     reaction on the other body reads as a sprite pasted over a sprite,
+     however good the attacker's rig is. */
+  flinch(unit, dir) {
+    const node = this.nodeByUid && this.nodeByUid.get(unit.uid);
+    const fighter = node && node.querySelector('.fighter');
+    if (!fighter || prefersReducedMotion()) return;
+    const away = 8 * (dir || 1);
+    const anim = fighter.animate([
+      { transform: 'translateX(0) rotate(0deg)' },
+      { transform: 'translateX(' + away + 'px) rotate(' + (-1.6 * (dir || 1)) + 'deg)', offset: 0.22 },
+      { transform: 'translateX(' + (-away * 0.35) + 'px) rotate(' + (0.8 * (dir || 1)) + 'deg)', offset: 0.58 },
+      { transform: 'translateX(0) rotate(0deg)' }
+    ], { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    if (anim && anim.finished) anim.finished.then(() => { fighter.style.transform = ''; }).catch(() => {});
   }
 
   /* Sun-Burst Cleave: lock-on reticles, a gem raised over the hand, then one

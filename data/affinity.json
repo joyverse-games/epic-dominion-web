@@ -1,5 +1,5 @@
 {
-  "version": "0.3.9",
+  "version": "0.3.34",
   "multiplier": 1.4,
   "resisted": 0.85,
   "note": "One multiplier everywhere. Advantage 1.4x, neutral 1.0x, disadvantage 0.85x. A skill can set affinityOverride: \"ignore-resist\" to take the full 1.0x when it is the disadvantaged type.",
@@ -18,7 +18,8 @@
       "glyph": "☀",
       "color": "#ffc247",
       "beats": "void",
-      "desc": "Critical against Void. Resisted by Aether."
+      "desc": "Critical against Void. Resisted by Aether.",
+      "type": 1
     },
     {
       "id": "void",
@@ -26,7 +27,8 @@
       "glyph": "◈",
       "color": "#a97bff",
       "beats": "aether",
-      "desc": "Critical against Aether. Resisted by Solar."
+      "desc": "Critical against Aether. Resisted by Solar.",
+      "type": 2
     },
     {
       "id": "aether",
@@ -34,7 +36,8 @@
       "glyph": "✦",
       "color": "#59e0e6",
       "beats": "solar",
-      "desc": "Critical against Solar. Resisted by Void."
+      "desc": "Critical against Solar. Resisted by Void.",
+      "type": 3
     }
   ]
 }

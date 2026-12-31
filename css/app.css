@@ -595,7 +595,7 @@ img { display: block; max-width: 100%; }
   65% { transform: translateX(4px); }
   100% { transform: translateX(0); }
 }
-.slot.is-hit .fighter__sprite { filter: brightness(2.1) saturate(0.35) drop-shadow(0 0 12px rgba(255, 140, 140, 0.8)); }
+.slot.is-hit .fighter__sprite { filter: brightness(1.32) saturate(1.06) drop-shadow(0 0 11px rgba(255, 120, 90, 0.8)); }
 
 /* layer 3: vfx */
 .bscene__fx { position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
@@ -1673,3 +1673,987 @@ body[data-shell="story"] .stage { overflow: hidden; }
 .hq-tile b { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
 .hq-tile span { font-size: 9.5px; color: var(--muted); }
 .hq-tile:active { transform: translateY(1px); }
+
+/* ---------- full-bleed opening screen (locked shell) ---------- */
+.screen--home-bleed { padding: 0; height: 100%; overflow: hidden; }
+/* the opening screen is edge to edge, so the shell drops its desktop cap
+   while that screen is showing - nothing else is affected */
+.app:has(> .stage > #screen-home.screen--home-bleed) { max-width: none; }
+
+.bleed { position: relative; height: 100%; min-height: 100%; overflow: hidden; display: flex; flex-direction: column; background: #05070c; }
+/* the stage fills the screen; the art sits in its top 60% and the mirrored
+   bleed carries it to the bottom edge, exactly as on the story panels */
+.bleed .pl-stage { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.bleed .pl-scrim { z-index: 1; }
+.bleed__body {
+  position: relative; z-index: 2; margin-top: auto;
+  padding: 0 18px max(18px, env(safe-area-inset-bottom));
+  max-width: 620px; width: 100%; margin-left: auto; margin-right: auto;
+}
+.bleed__summary { margin: 0 0 6px; font-size: 12.5px; line-height: 1.5; color: #d6dde8; max-width: 34em; }
+.bleed__step { margin: 0 0 12px; font-size: 10.5px; line-height: 1.5; color: var(--muted); max-width: 34em; }
+.bleed .pl-title { font-size: clamp(24px, 7.2vw, 40px); line-height: 1.06; margin: 0 0 8px; }
+.bleed .btn--cta { margin-top: 2px; }
+
+/* ================= 0.3.12 battle HUD: grounded rings, floating plates,
+   command dock ================= */
+.screen--battle { padding: 4px 6px calc(4px + var(--safe-b)); gap: 4px; }
+
+/* --- top HUD: turn queue left, mission right --- */
+.btop { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.turnq { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.turnq__round {
+  display: flex; flex-direction: column; align-items: center; line-height: 1;
+  padding: 3px 6px 4px; border-radius: 5px;
+  border: 1px solid rgba(232, 182, 76, 0.55);
+  background: linear-gradient(180deg, #3d2f13 0%, #201606 60%, #140d04 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 222, 150, 0.28), 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.turnq__round-k { font-size: 6px; letter-spacing: 0.2em; text-transform: uppercase; color: #e8c47c; font-weight: 800; }
+.turnq__round-v { font-family: var(--display); font-size: 12px; color: #ffe3a6; margin-top: 1px; }
+.turnrail { display: flex; gap: 3px; overflow-x: auto; padding: 0; scrollbar-width: none; }
+.tchip {
+  width: 30px; height: 34px; border-radius: 4px;
+  border: 1px solid rgba(232, 182, 76, 0.30);
+  background: #0d1219;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.tchip.is-now { border-color: #ffd36b; box-shadow: 0 0 0 1px #ffd36b, 0 0 12px rgba(255, 200, 90, 0.45); transform: translateY(-1px); }
+.tchip__now { font-size: 6px; letter-spacing: 0.1em; padding: 0.5px 0; }
+.battle-head { display: flex; justify-content: flex-end; padding: 0; }
+.battle-head__v {
+  font-size: 6.6px; letter-spacing: 0.16em; font-weight: 800;
+  color: #e8c47c; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* --- the arena: one hall, six rings on the floor --- */
+.field { border-radius: 9px; border-color: rgba(232, 182, 76, 0.30); }
+.bscene__bg { filter: saturate(0.82) brightness(0.95) contrast(1.02); }
+
+.slot--a1 { left: 25%; bottom: 3%;  --sh: 30cqh; z-index: 6; }
+.slot--a2 { left: 12%; bottom: 33%; --sh: 26cqh; z-index: 4; }
+.slot--a3 { left: 17%; bottom: 62%; --sh: 22cqh; z-index: 2; }
+.slot--e1 { left: 72%; bottom: 3%;  --sh: 30cqh; z-index: 6; }
+.slot--e2 { left: 87%; bottom: 33%; --sh: 26cqh; z-index: 4; }
+.slot--e3 { left: 81%; bottom: 62%; --sh: 22cqh; z-index: 2; }
+
+/* the ring is the ground plane: an ellipse under the feet, glowing */
+.slot__ring {
+  left: 50%; bottom: -13px;
+  width: 108%; aspect-ratio: 2.5 / 1;
+  border: 1px solid rgba(89, 224, 230, 0.62);
+  background:
+    radial-gradient(60% 60% at 50% 50%, rgba(232, 182, 76, 0.34), rgba(89, 224, 230, 0.10) 58%, transparent 78%);
+  box-shadow: inset 0 0 16px rgba(232, 182, 76, 0.26), 0 0 14px rgba(89, 224, 230, 0.18);
+  display: grid; place-items: center;
+}
+.slot__glyph {
+  font-size: 11px; color: rgba(255, 226, 160, 0.55);
+  text-shadow: 0 0 8px rgba(255, 210, 130, 0.55);
+}
+.slot--enemy .slot__ring {
+  border-color: rgba(169, 123, 255, 0.66);
+  background: radial-gradient(60% 60% at 50% 50%, rgba(169, 123, 255, 0.34), rgba(120, 70, 220, 0.10) 58%, transparent 78%);
+  box-shadow: inset 0 0 16px rgba(169, 123, 255, 0.28), 0 0 14px rgba(140, 90, 240, 0.22);
+}
+.slot--enemy .slot__glyph { color: rgba(206, 176, 255, 0.6); text-shadow: 0 0 8px rgba(170, 120, 255, 0.6); }
+.slot--empty .slot__ring { border-style: dashed; border-color: rgba(160, 190, 230, 0.34); background: none; box-shadow: none; }
+.slot--empty .slot__glyph { color: rgba(160, 190, 230, 0.30); }
+
+.empty__tag {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 1px; text-align: center;
+  color: rgba(180, 200, 226, 0.62);
+}
+.empty__lock { width: 11px; height: 11px; opacity: 0.6; }
+.empty__k { font-size: 6.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 800; }
+.empty__v { font-size: 6px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(160, 190, 230, 0.45); }
+
+/* the plate floats over the head, not under the feet */
+.fighter { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); }
+.fighter__plate {
+  margin: 0 0 2px;
+  width: max-content; min-width: 78px; max-width: 116px;
+  padding: 3px 5px 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(232, 182, 76, 0.42);
+  background: linear-gradient(180deg, rgba(20, 27, 38, 0.96), rgba(8, 11, 17, 0.97));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 3px 10px rgba(0, 0, 0, 0.6);
+}
+.slot--enemy .fighter__plate { border-color: rgba(169, 123, 255, 0.44); }
+.plate__top { display: flex; align-items: center; gap: 3px; }
+.slot--enemy .plate__top { flex-direction: row-reverse; }
+.fighter__name { font-size: 7.5px; letter-spacing: 0.08em; }
+.slot--enemy .fighter__name { text-align: right; }
+.fighter__lvl {
+  flex: 0 0 auto; font-size: 6px; font-weight: 800; letter-spacing: 0.06em;
+  color: #ffdf9f; border: 1px solid rgba(232, 182, 76, 0.5); border-radius: 3px; padding: 0 2px;
+}
+.fighter__sub {
+  display: block; font-size: 6px; letter-spacing: 0.02em; color: rgba(200, 214, 232, 0.78);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;
+}
+.fighter__hprow { display: flex; align-items: center; gap: 3px; margin-top: 2px; }
+.fighter__hprow .bar { flex: 1 1 auto; height: 4px; margin: 0; }
+.fighter__hpnum { font-size: 6px; font-variant-numeric: tabular-nums; color: #dbe6f3; letter-spacing: 0.02em; }
+
+/* targeting reticle on the live target */
+.slot__reticle { position: absolute; left: 50%; bottom: -16px; width: 122%; aspect-ratio: 2.5 / 1; transform: translateX(-50%); border-radius: 50%; border: 1px dashed transparent; pointer-events: none; transition: border-color 0.2s ease; }
+.slot.is-targeted .slot__reticle { border-color: rgba(255, 120, 120, 0.75); animation: ring-pulse 1.15s ease-in-out infinite; }
+.slot.is-targeted .fighter__plate { border-color: rgba(255, 120, 120, 0.8); box-shadow: 0 0 0 1px rgba(255, 120, 120, 0.45), 0 0 14px rgba(255, 100, 100, 0.28); }
+
+.tbanner {
+  position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%);
+  display: none; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px;
+  border: 1px solid rgba(255, 200, 110, 0.4);
+  background: rgba(8, 11, 17, 0.82);
+  font-size: 6.5px; letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
+}
+.tbanner.is-on { display: flex; }
+.tbanner__k { color: rgba(226, 236, 248, 0.86); font-weight: 800; }
+.tbanner__v { font-weight: 800; }
+.tbanner--adv .tbanner__v { color: #ffd36b; }
+.tbanner--res .tbanner__v { color: #8fb6ff; }
+.tbanner--neutral .tbanner__v { color: #cfd8e6; }
+.tbanner--adv { border-color: rgba(255, 200, 110, 0.6); }
+
+/* --- command dock --- */
+.dock {
+  display: grid; gap: 3px;
+  padding: 4px 5px 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 182, 76, 0.42);
+  background: linear-gradient(180deg, #222b38 0%, #131a24 42%, #080c12 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 216, 140, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.8), 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.affbar {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  padding: 2px 4px; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.32);
+  font-size: 6px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+}
+.affbar__t { display: inline-flex; align-items: center; gap: 2px; }
+.affbar__ico { font-size: 7px; line-height: 1; }
+.affbar__k { color: #e8c47c; font-weight: 800; }
+.affbar__n { color: rgba(214, 226, 240, 0.85); }
+.affbar__arrow { color: rgba(232, 182, 76, 0.55); }
+.aff--solar .affbar__ico { color: #ffc247; }
+.aff--void .affbar__ico { color: #a97bff; }
+.aff--aether .affbar__ico { color: #59e0e6; }
+.affbar__t.is-loop .affbar__n { color: rgba(255, 194, 71, 0.8); }
+
+.dock__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 1px; min-height: 13px; }
+.dock__who { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+.dock__name { font-family: var(--display); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #ffe3a6; white-space: nowrap; }
+.dock__hint { font-size: 6.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock__vs { display: inline-flex; align-items: center; gap: 5px; font-size: 6.5px; letter-spacing: 0.14em; text-transform: uppercase; padding: 0; border: 0; background: none; color: rgba(226, 236, 248, 0.9); }
+.dock__vs-v { font-weight: 800; }
+.dock__vs-v.aff--adv { color: #ffd36b; }
+.dock__vs-v.aff--res { color: #8fb6ff; }
+.dock__vs-v.aff--neutral { color: #cfd8e6; }
+
+.skillrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.dock .scard {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 5px;
+  min-height: 0; padding: 4px 5px; border-radius: 7px; text-align: left;
+  border: 1px solid rgba(232, 182, 76, 0.42);
+  background: linear-gradient(180deg, #2b3546 0%, #17202c 52%, #0c1119 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.7), 0 2px 7px rgba(0, 0, 0, 0.45);
+}
+.dock .scard--group { border-color: rgba(255, 138, 61, 0.55); }
+.dock .scard--self { border-color: rgba(89, 224, 230, 0.5); }
+.dock .scard--ultimate { border-color: rgba(255, 196, 92, 0.8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 12px rgba(255, 180, 80, 0.26); }
+.scard__ico {
+  width: 38px; height: 38px; border-radius: 6px; display: grid; place-items: center; overflow: hidden;
+  border: 1px solid rgba(232, 182, 76, 0.55);
+  background: radial-gradient(70% 70% at 50% 30%, rgba(255, 210, 120, 0.28), rgba(10, 14, 20, 0.9));
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6);
+}
+.scard__art { width: 100%; height: 100%; border-radius: 5px; object-fit: cover; box-shadow: none; }
+.scard__glyph { width: 22px; height: 22px; color: #ffd88a; }
+.scard__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dock .scard__name { font-size: 8.5px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: auto; }
+.scard__meta { font-size: 6px; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(198, 212, 230, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scard__dmg { font-size: 7.5px; letter-spacing: 0.04em; color: #ffd88a; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scard__dmg--adv { color: #ffcf6a; }
+.scard__dmg--res { color: #9fb8e6; }
+.scard__lock {
+  position: absolute; right: 4px; top: 4px;
+  font-size: 5.5px; letter-spacing: 0.1em; font-weight: 800; color: #ffd0d0;
+  background: rgba(120, 20, 20, 0.75); border-radius: 3px; padding: 0 3px;
+}
+.dock .scard__veil { font-size: 15px; }
+
+/* --- roomier frame: same information, more air --- */
+@media (min-width: 720px) {
+  .screen--battle { padding: 8px 12px calc(8px + var(--safe-b)); gap: 8px; }
+  .tchip { width: 46px; height: 52px; }
+  .turnq__round { padding: 4px 9px 5px; }
+  .turnq__round-v { font-size: 15px; }
+  .battle-head__v { font-size: 11px; }
+  .slot--a1 { left: 26%; bottom: 4%; --sh: 34cqh; }
+  .slot--a2 { left: 13%; bottom: 36%; --sh: 29cqh; }
+  .slot--a3 { left: 18%; bottom: 66%; --sh: 25cqh; }
+  .slot--e1 { left: 71%; bottom: 4%; --sh: 34cqh; }
+  .slot--e2 { left: 88%; bottom: 36%; --sh: 29cqh; }
+  .slot--e3 { left: 82%; bottom: 66%; --sh: 25cqh; }
+  .fighter__plate { min-width: 108px; max-width: 190px; padding: 5px 8px 6px; border-radius: 6px; }
+  .fighter__name { font-size: 10px; }
+  .fighter__sub { font-size: 8px; }
+  .fighter__lvl { font-size: 8px; }
+  .fighter__hpnum { font-size: 8px; }
+  .fighter__hprow .bar { height: 5px; }
+  .slot__glyph { font-size: 16px; }
+  .empty__k { font-size: 9px; }
+  .empty__v { font-size: 8px; }
+  .empty__lock { width: 15px; height: 15px; }
+  .tbanner { font-size: 9px; padding: 3px 12px; bottom: 8px; }
+  .affbar { font-size: 8.5px; gap: 6px; padding: 4px 8px; }
+  .affbar__ico { font-size: 10px; }
+  .dock { padding: 7px 9px 8px; gap: 6px; }
+  .dock__name { font-size: 12px; }
+  .dock__hint { font-size: 8.5px; }
+  .dock__vs { font-size: 8.5px; padding: 2px 8px; }
+  .skillrow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .dock .scard { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; padding: 7px 9px; border-radius: 9px; }
+  .scard__ico { width: 54px; height: 54px; }
+  .dock .scard__name { font-size: 11px; }
+  .scard__meta { font-size: 7.5px; }
+  .scard__dmg { font-size: 9.5px; }
+  .dock .scard__veil { font-size: 22px; }
+  .logline { font-size: 11px; }
+}
+
+/* --- 0.3.12 refinements --- */
+/* the old floating CRIT chip collided with the plate; the dock and the banner carry it now */
+.slot__aff { display: none !important; }
+.slot__ring { box-shadow: inset 0 0 18px rgba(232, 182, 76, 0.34), 0 0 16px rgba(89, 224, 230, 0.24); }
+.slot--enemy .slot__ring { box-shadow: inset 0 0 18px rgba(169, 123, 255, 0.36), 0 0 16px rgba(140, 90, 240, 0.26); }
+.slot--empty .slot__ring { border-color: rgba(160, 190, 230, 0.42); background: radial-gradient(58% 58% at 50% 50%, rgba(120, 160, 210, 0.10), transparent 76%); }
+.slot--a2 { left: 15%; }
+.slot--a3 { left: 21%; }
+.empty__tag {
+  top: auto; bottom: calc(100% + 2px); transform: translate(-50%, 0);
+  padding: 2px 6px; border-radius: 4px;
+  background: rgba(6, 9, 14, 0.72);
+  border: 1px solid rgba(160, 190, 230, 0.22);
+  color: rgba(196, 212, 232, 0.9);
+}
+.empty__k { font-size: 6.5px; color: #cfdcea; }
+.empty__v { color: rgba(170, 196, 226, 0.75); }
+.aff--plate { font-size: 8px; line-height: 1; }
+
+.tbanner { gap: 0; }
+.tbanner__k { margin-right: 5px; }
+.tbanner__n { color: #ffd8a0; font-weight: 800; margin-right: 6px; }
+.tbanner__n::after { content: "\00b7"; margin-left: 6px; color: rgba(232, 182, 76, 0.6); }
+
+/* let the effect line wrap instead of clipping on a phone */
+.scard__dmg { white-space: normal; line-height: 1.15; }
+.scard__meta { white-space: normal; line-height: 1.15; }
+
+@media (min-width: 720px) {
+  .slot--a1 { left: 26%; bottom: 4%; --sh: 37cqh; }
+  .slot--a2 { left: 14%; bottom: 37%; --sh: 31cqh; }
+  .slot--a3 { left: 20%; bottom: 68%; --sh: 26cqh; }
+  .slot--e1 { left: 71%; bottom: 4%; --sh: 37cqh; }
+  .slot--e2 { left: 88%; bottom: 37%; --sh: 31cqh; }
+  .slot--e3 { left: 82%; bottom: 68%; --sh: 26cqh; }
+}
+
+/* --- 0.3.12 staging pass: empty rings get a real footprint, rows sit deeper --- */
+.slot--empty { width: 92px; }
+.slot--a2 { left: 10%; bottom: 36%; }
+.slot--a3 { left: 14%; bottom: 66%; }
+.slot--e1 { left: 73%; bottom: 2%; }
+.slot--e2 { left: 88%; bottom: 36%; }
+.slot--e3 { left: 84%; bottom: 66%; }
+.scard__lock { top: auto; bottom: 4px; right: 5px; }
+@media (min-width: 720px) {
+  .slot--empty { width: 150px; }
+  .slot--a2 { left: 13%; bottom: 37%; }
+  .slot--a3 { left: 17%; bottom: 68%; }
+  .slot--e1 { left: 71%; bottom: 4%; }
+  .slot--e2 { left: 88%; bottom: 37%; }
+  .slot--e3 { left: 83%; bottom: 68%; }
+}
+
+/* the target banner reads over the hall, not over the rings */
+.tbanner { top: 24px; bottom: auto; }
+@media (min-width: 720px) { .tbanner { top: 34px; bottom: auto; } }
+.slot--a2 { left: 12%; }
+.slot--a3 { left: 16%; }
+@media (min-width: 720px) { .slot--a2 { left: 14%; } .slot--a3 { left: 18%; } }
+
+/* --- 0.3.12 final staging: bigger figures, nothing clipped by the frame edge --- */
+@media (min-width: 720px) {
+  .slot--a1 { left: 26%; bottom: 3%; --sh: 42cqh; }
+  .slot--a2 { left: 14%; bottom: 32%; --sh: 34cqh; }
+  .slot--a3 { left: 18%; bottom: 56%; --sh: 28cqh; }
+  .slot--e1 { left: 71%; bottom: 3%; --sh: 42cqh; }
+  .slot--e2 { left: 88%; bottom: 32%; --sh: 34cqh; }
+  .slot--e3 { left: 83%; bottom: 56%; --sh: 28cqh; }
+}
+
+/* ================= 0.3.12 fixes: cards, rings, light, portraits ================= */
+/* cards: content box owns the height, so a third line cannot be clipped */
+.dock .scard { grid-template-rows: auto; align-content: center; align-items: center; }
+.scard__txt { padding: 0; }
+.scard__dmg { font-size: 7px; line-height: 1.12; }
+.scard__meta { font-size: 6px; line-height: 1.12; }
+.scard__ico { align-self: center; }
+
+/* rings: one size per depth row, big and bright, centred on the feet */
+.slot__ring { width: 26cqh; height: 11cqh; bottom: -5.5cqh; border-width: 2px; }
+.slot--a1 .slot__ring, .slot--e1 .slot__ring { width: 30cqh; height: 12.5cqh; bottom: -6.2cqh; }
+.slot--a2 .slot__ring, .slot--e2 .slot__ring { width: 26cqh; height: 11cqh; bottom: -5.5cqh; }
+.slot--a3 .slot__ring, .slot--e3 .slot__ring { width: 22cqh; height: 9.5cqh; bottom: -4.7cqh; }
+.slot--ally .slot__ring {
+  border-color: rgba(255, 226, 150, 0.92);
+  background:
+    radial-gradient(58% 58% at 50% 50%, rgba(255, 214, 120, 0.55), rgba(89, 224, 230, 0.28) 54%, rgba(89, 224, 230, 0.06) 74%, transparent 84%);
+  box-shadow: 0 0 26px rgba(255, 205, 120, 0.45), inset 0 0 22px rgba(255, 210, 130, 0.45);
+}
+.slot--enemy .slot__ring {
+  border-color: rgba(196, 160, 255, 0.95);
+  background:
+    radial-gradient(58% 58% at 50% 50%, rgba(176, 132, 255, 0.55), rgba(120, 70, 220, 0.30) 54%, rgba(120, 70, 220, 0.07) 74%, transparent 84%);
+  box-shadow: 0 0 26px rgba(160, 110, 255, 0.45), inset 0 0 22px rgba(170, 120, 255, 0.45);
+}
+.slot--empty .slot__ring {
+  border-color: rgba(190, 214, 240, 0.55);
+  background: radial-gradient(58% 58% at 50% 50%, rgba(150, 190, 235, 0.16), transparent 76%);
+  box-shadow: 0 0 16px rgba(140, 180, 230, 0.16), inset 0 0 16px rgba(140, 180, 230, 0.14);
+}
+.slot__glyph { font-size: 15px; color: rgba(255, 240, 200, 0.9); }
+.slot--enemy .slot__glyph { color: rgba(226, 206, 255, 0.9); }
+.slot--empty .slot__glyph { color: rgba(190, 214, 240, 0.5); }
+.slot__reticle { bottom: -6.2cqh; width: 34cqh; height: 14cqh; }
+
+/* the hall reads as a lit room, not a murk */
+.bscene__bg { filter: saturate(1.02) brightness(1.2) contrast(1.0); }
+.bscene__vignette { background: radial-gradient(120% 100% at 50% 42%, transparent 42%, rgba(4, 6, 10, 0.55) 100%); }
+
+/* turn queue: zoom the portrait to the head so a chip reads as a face */
+.tchip { overflow: hidden; }
+.tchip img { position: absolute; left: 50%; top: 0; width: 205%; height: auto; transform: translateX(-50%); }
+.tchip { position: relative; }
+
+@media (min-width: 720px) {
+  .scard__dmg { font-size: 9px; }
+  .scard__meta { font-size: 7.5px; }
+  .tchip img { width: 190%; }
+}
+
+/* --- ring metrics, second pass: explicit sizes so nothing leaves the frame --- */
+.slot--a1 { left: 25%; bottom: 7%; }
+.slot--a2 { left: 17%; bottom: 38%; }
+.slot--a3 { left: 20%; bottom: 66%; }
+.slot--e1 { left: 73%; bottom: 7%; }
+.slot--e2 { left: 84%; bottom: 38%; }
+.slot--e3 { left: 81%; bottom: 66%; }
+.slot__ring { width: 104px; height: 40px; bottom: -20px; }
+.slot--a1 .slot__ring, .slot--e1 .slot__ring { width: 120px; height: 46px; bottom: -23px; }
+.slot--a2 .slot__ring, .slot--e2 .slot__ring { width: 104px; height: 40px; bottom: -20px; }
+.slot--a3 .slot__ring, .slot--e3 .slot__ring { width: 88px; height: 34px; bottom: -17px; }
+.slot__reticle { width: 130px; height: 50px; bottom: -25px; }
+.slot--a2 .slot__reticle, .slot--e2 .slot__reticle { width: 112px; height: 44px; bottom: -22px; }
+.slot--a3 .slot__reticle, .slot--e3 .slot__reticle { width: 96px; height: 38px; bottom: -19px; }
+
+@media (min-width: 720px) {
+  .slot--a1 { left: 26%; bottom: 8%; }
+  .slot--a2 { left: 15%; bottom: 36%; }
+  .slot--a3 { left: 19%; bottom: 62%; }
+  .slot--e1 { left: 71%; bottom: 8%; }
+  .slot--e2 { left: 87%; bottom: 36%; }
+  .slot--e3 { left: 82%; bottom: 62%; }
+  .slot__ring { width: 165px; height: 62px; bottom: -31px; }
+  .slot--a1 .slot__ring, .slot--e1 .slot__ring { width: 190px; height: 72px; bottom: -36px; }
+  .slot--a2 .slot__ring, .slot--e2 .slot__ring { width: 165px; height: 62px; bottom: -31px; }
+  .slot--a3 .slot__ring, .slot--e3 .slot__ring { width: 140px; height: 52px; bottom: -26px; }
+  .slot__reticle { width: 200px; height: 78px; bottom: -39px; }
+  .slot--a2 .slot__reticle, .slot--e2 .slot__reticle { width: 175px; height: 68px; bottom: -34px; }
+  .slot--a3 .slot__reticle, .slot--e3 .slot__reticle { width: 150px; height: 58px; bottom: -29px; }
+}
+
+/* the back hostile ring must not hide under the middle plate */
+.slot--e3 { left: 78%; bottom: 75%; }
+.slot--a3 { left: 18%; bottom: 75%; }
+@media (min-width: 720px) {
+  .slot--e3 { left: 80%; bottom: 70%; }
+  .slot--a3 { left: 17%; bottom: 70%; }
+}
+
+/* back row: keep its plate clear of the frame edge and of the target banner */
+.slot--a3 { left: 18%; bottom: 64%; }
+.slot--e3 { left: 78%; bottom: 64%; }
+@media (min-width: 720px) {
+  .slot--a3 { left: 17%; bottom: 58%; }
+  .slot--e3 { left: 80%; bottom: 58%; }
+}
+
+/* turn chips: the transparent sprite, zoomed to the head - the portrait plates
+   carry a keyed background that showed as a green block in the queue */
+.tchip { background: radial-gradient(80% 70% at 50% 20%, rgba(40, 52, 70, 0.95), #0a0e15 100%); }
+.tchip img { width: 230%; top: -1px; height: auto; }
+.tchip.is-now img { filter: brightness(1.08); }
+@media (min-width: 720px) { .tchip img { width: 210%; } }
+
+/* a hair more room inside each plate so a third line never touches the bevel */
+.dock .scard { min-height: 64px; padding-bottom: 6px; padding-top: 5px; }
+.dock { padding-bottom: 6px; }
+@media (min-width: 720px) { .dock .scard { min-height: 78px; padding-bottom: 8px; } }
+
+/* ================= painted skill-card frame ================= */
+/* The art is a background layer only: every word and number is still a DOM
+   node fed from the data. If the image fails to load the card falls back to
+   the gradient chrome it has always had, because ::before simply paints
+   nothing. */
+.dock .scard {
+  position: relative;
+  border: 1px solid rgba(232, 182, 76, 0.42);   /* fallback chrome */
+  background: linear-gradient(180deg, #2b3546 0%, #17202c 52%, #0c1119 100%);
+  padding: 16px 20px 16px 22px;
+  min-height: 72px;
+}
+.dock .scard::before {
+  content: "";
+  position: absolute; inset: -1px;
+  pointer-events: none;
+  border-style: solid; border-color: transparent;
+  border-width: 16px 22px;
+  border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 16px 22px / 0 stretch;
+  z-index: 0;
+}
+.dock .scard > * { position: relative; z-index: 1; }
+.dock .scard .scard__ico { width: 34px; height: 34px; }
+.dock .scard .scard__art { border-radius: 4px; }
+
+@media (min-width: 720px) {
+  .dock .scard { min-height: 84px; padding: 24px 33px; }
+  .dock .scard::before { border-width: 24px 33px; border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 24px 33px / 0 stretch; }
+  .dock .scard { grid-template-columns: 50px minmax(0, 1fr); gap: 10px; }
+  .dock .scard .scard__ico { width: 50px; height: 50px; }
+}
+
+/* phone: the frame's moulding is thinner so the text column keeps its width */
+.dock .scard { padding: 15px 18px; min-height: 70px; grid-template-columns: 32px minmax(0, 1fr); gap: 5px; }
+.dock .scard::before { border-width: 15px 18px; border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 15px 18px / 0 stretch; }
+.dock .scard .scard__ico { width: 32px; height: 32px; }
+
+/* --- frame metrics: the moulding is a fixed band, the face carries the text ---
+   The master is 1946x444 with the metal ending at x=94 / y=72, so the slice is
+   80 110 and the drawn band is the slice scaled to the border width. A taller
+   card keeps the three text lines off both rails at every width. */
+.dock .scard { min-height: 84px; padding: 15px 18px; grid-template-columns: 30px minmax(0, 1fr); gap: 5px; }
+.dock .scard::before { border-width: 15px 18px; border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 15px 18px / 0 stretch; }
+.dock .scard .scard__ico { width: 30px; height: 30px; }
+.dock .scard__dmg { line-height: 1.08; }
+@media (min-width: 720px) {
+  .dock .scard { min-height: 96px; padding: 24px 34px; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; }
+  .dock .scard::before { border-width: 24px 34px; border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 24px 34px / 0 stretch; }
+  .dock .scard .scard__ico { width: 46px; height: 46px; }
+}
+
+/* the frame layer must own the whole card: the base .scard::before is a 1px
+   hairline, so the painted layer resets its box and its background */
+.dock .scard::before {
+  content: ""; position: absolute; inset: 0; width: auto; height: auto;
+  background: none; border-radius: 6px;
+  border-style: solid; border-color: transparent;
+  border-width: 15px 18px;
+  border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 15px 18px / 0 stretch;
+  pointer-events: none; z-index: 0;
+}
+@media (min-width: 720px) {
+  .dock .scard::before { border-width: 24px 34px; border-image: url('../assets/ui/skill-card-frame.png') 80 110 fill / 24px 34px / 0 stretch; }
+}
+
+/* phone-aspect card frame (362x168, 2x of the 181x84 card).
+   Composed for this box, so the corner blocks, studs and gems draw at their
+   true size instead of being squeezed by a 4.4:1 master. The metal runs 36px
+   deep at the corner blocks, so the slice is 36 all round and the band is
+   18px: at 2x that is a 1:1 pixel map, no resampling at all. */
+@media (max-width: 719.98px) {
+  /* phone card: the 724x336 plate, which is the same art as the desktop plate at the
+     same absolute rail (15px of art), so the two cards finally carry the same frame
+     weight. The plate's aspect (2.1548) is the card's aspect (2.1551), so it draws as
+     one image at 100% 100% with no slice and no stretch, exactly like the desktop. */
+  .dock .scard { min-height: 88px; padding: 10px; gap: 4px; align-content: center; align-items: center; }
+  .dock .scard .scard__ico { width: 24px; height: 24px; }
+  .dock .scard::before {
+    border-width: 0; border-image: none; inset: 0;
+    background: url('../assets/ui/skill-card-frame-phone.png') center / 100% 100% no-repeat,
+                linear-gradient(180deg, #2b3546 0%, #17202c 52%, #0c1119 100%);
+  }
+}
+
+/* ================= painted dock plate ================= */
+/* Nine-slice from the 512x320 master. The corner brackets are 96px of art, so
+   the slice is 96 and the drawn band is chosen per breakpoint: 26px on a phone,
+   32px on a desktop, which keeps the brackets the same weight at both. The
+   gradient below is the fallback for a failed image, the plate paints over it. */
+.dock {
+  border: 12px solid transparent;
+  border-image: url('../assets/ui/dock-plate.png') 96 fill / 12px / 0 stretch;
+  padding: 0 0 4px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+@media (min-width: 720px) {
+  .dock {
+    border-width: 26px;
+    border-image: url('../assets/ui/dock-plate.png') 96 fill / 26px / 0 stretch;
+    padding: 6px 10px 8px;
+  }
+}
+
+/* ============ plates painted at the aspect they are used at ============ */
+/* The card frame is 362x168, exactly 2x the 181x84 card, so it is drawn 1:1 on
+   a 2x screen. The card takes the art's aspect instead of the art being
+   stretched, and the CSS chrome underneath stays as the image-failure fallback. */
+@media (max-width: 719.98px) {
+  .dock .scard {
+    min-height: 0; height: auto; aspect-ratio: 362 / 168;
+    padding: 6px 8px;
+    background-image: url('../assets/ui/skill-card-frame-phone.png'), linear-gradient(180deg, #2b3546 0%, #17202c 52%, #0c1119 100%);
+    background-size: 100% 100%, auto;
+    background-origin: border-box; background-clip: border-box;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(232, 182, 76, 0.42);
+  }
+  .dock .scard::before { display: none; }
+  .dock .scard .scard__ico { width: 26px; height: 26px; }
+}
+
+/* HP badge: 512x160 is 3.2:1, and the plate is set to 96x30, the same ratio,
+   so the moulding is never stretched. Figures and bar stay DOM. */
+.fighter__plate {
+  width: 96px; max-width: 96px;
+  padding: 4px 6px 4px;
+  background-image: url('../assets/ui/hp-badge.png'), linear-gradient(180deg, rgba(12, 17, 26, 0.94), rgba(6, 9, 14, 0.97));
+  background-size: 100% 100%, auto;
+  background-origin: border-box; background-clip: border-box;
+  background-repeat: no-repeat;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.slot.is-active .fighter__plate { border-color: transparent; box-shadow: 0 0 0 1px rgba(232, 182, 76, 0.6), 0 0 14px rgba(232, 182, 76, 0.35); }
+.slot.is-targetable .fighter__plate { border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 107, 107, 0.6), 0 0 12px rgba(255, 90, 90, 0.3); }
+
+/* badge tuning: the 3.2:1 box gets a little more room so the name row clears
+   the top moulding and the figures read at phone size */
+.fighter__plate { width: 108px; max-width: 108px; padding: 4px 7px; }
+.fighter__plate .bar { margin-top: 1px; height: 4px; }
+.fighter__hpnum { font-size: 7px; letter-spacing: 0.02em; }
+
+/* the fighter HP bar had no CSS at all: .bar__fill was given a width in JS but
+   nothing gave it height or colour, so the bar drew nothing. Scoped to the
+   fighter row so the other .bar users are untouched. */
+.fighter__hprow .bar { background: rgba(0, 0, 0, 0.62); border-radius: 2px; overflow: hidden; }
+.fighter__hprow .bar__fill { height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #4fbf85, #9df0bb); }
+
+/* turn chip: the 192x208 paint at the chip's own 96:104 aspect, drawn over the
+   portrait so the moulding is never covered. The 2x file is the source at every
+   density, so a 1x screen downscales rather than a 1x file upscaling. */
+.tchip {
+  width: 32px; height: auto; aspect-ratio: 96 / 104;
+  border: 0; border-radius: 0; background: none;
+  overflow: hidden;
+}
+.tchip img {
+  position: absolute; left: 3px; right: 3px; top: 6px; bottom: 4px;
+  width: auto; height: auto; transform: none; object-fit: cover; object-position: 50% 18%;
+}
+.tchip::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: url('../assets/ui/turn-chip.png') 0 0 / 100% 100% no-repeat;
+}
+.tchip.is-now { border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 211, 107, 0.75), 0 0 12px rgba(255, 200, 90, 0.45); }
+.tchip__now { z-index: 3; }
+@media (min-width: 720px) { .tchip { width: 44px; } }
+
+/* the plate takes the badge's own 3.2:1 box and a little more width so the
+   longest enemy name clears the right moulding instead of losing its last
+   letter behind the gold */
+.fighter__plate { width: 112px; max-width: 112px; aspect-ratio: 512 / 160; padding: 4px 7px; }
+
+/* the chip art has a painted face, so it goes behind the portrait rather than
+   over it; the portrait is inset to the art's quiet face (8/96 sides, 17/104 top,
+   10/104 bottom) and the NOW tag sits inside the face */
+.tchip {
+  background: url('../assets/ui/turn-chip.png') 0 0 / 100% 100% no-repeat;
+}
+.tchip::after { display: none; }
+.tchip img {
+  left: 8.3%; right: 10.4%; top: 16.3%; bottom: 9.6%;
+  width: auto; height: auto; transform: none;
+  object-fit: cover; object-position: 50% 18%;
+}
+.tchip__now {
+  position: absolute; left: 8%; right: 10%; bottom: 10%;
+  font-size: 5.5px; letter-spacing: 0.06em; padding: 0;
+  background: rgba(0, 0, 0, 0.55); border-radius: 2px;
+}
+.tchip__now {
+  z-index: 3; top: auto; bottom: 11%; left: 9%; right: 11%;
+  background: rgba(0, 0, 0, 0.62); color: #ffd36b;
+  font-size: 5.5px; letter-spacing: 0.05em; padding: 0.5px 0;
+}
+
+/* current unit: a painted gold bar flush under the frame's moulding, chip width.
+   Replaces the 5.5px NOW word, which was unreadable at phone distance. */
+.tchip.is-now::after {
+  display: block; content: '';
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: linear-gradient(180deg, #ffd873 0%, #e8b64c 45%, #8f5f14 100%);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 0 6px rgba(255, 200, 90, 0.5);
+}
+.tchip__now { display: none; }
+.affbar__loop { font-size: 8px; line-height: 1; color: var(--gold); opacity: 0.85; }
+
+/* the VS verdict is engraved on the dock plate rather than boxed on top of it:
+   no border, no fill, a dark cast shadow so the letters sit in the metal */
+.dock__vs { border: 0; background: none; border-radius: 0; padding: 0 1px; }
+.dock__vs-n { color: #c8d3e2; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65); opacity: 0.9; }
+.dock__vs-v { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 6px rgba(0, 0, 0, 0.35); }
+
+/* ---------- desktop card: the 1320x384 plate, painted at the box's own aspect ----------
+   The master is exactly 4x the 330x96 card, so it is drawn as one image at 100% 100%:
+   a pure quarter-scale downscale with no slice, no stretch and no seam. The icon box is
+   34x34 with a 6px inset from the inner moulding edge, the same icon size as the phone
+   card, and the type scale stays ours. */
+@media (min-width: 720px) {
+  .dock .scard {
+    /* the delivered plate's side rail is ~3 CSS px and its top/bottom rail ~9,
+       so a 6px inset from the inner moulding edge is 9px across and 15px down */
+    padding: 15px 9px; min-height: 96px;
+    grid-template-columns: 34px minmax(0, 1fr); gap: 10px;
+  }
+  .dock .scard::before {
+    border-width: 0; border-image: none; inset: 0;
+    background: url('../assets/ui/skill-card-frame-desktop.png') center / 100% 100% no-repeat,
+                linear-gradient(180deg, #2b3546 0%, #17202c 52%, #0c1119 100%);
+  }
+  .dock .scard .scard__ico { width: 34px; height: 34px; }
+}
+
+/* VS affordance as type, not chrome: a dimmed chevron pair after the verdict */
+.dock__vs-cyc { font-size: 6.5px; letter-spacing: 0.1em; color: var(--gold); opacity: 0.55; margin-left: -1px; }
+
+/* HP bar: one flat colour sampled from the badge palette, square ends, in a dark
+   inset channel. No gradient: at 4px tall a painted or shaded fill collapses to one
+   band, so a single colour is the honest thing to draw there. */
+.fighter__hprow .bar {
+  background: rgba(4, 8, 12, 0.78); border-radius: 0; overflow: hidden;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+.fighter__hprow .bar__fill { background: #5ec994; border-radius: 0; }
+
+/* the damage line was centred by the base .scard__dmg flex rule, which was right for the
+   old stacked card and wrong in the dock, where name and meta share a left edge */
+.dock .scard__dmg { justify-content: flex-start; }
+
+/* phone card type, one step up so the block fills the plate's face instead of
+   floating in it. The card height is the plate's aspect and does not change. */
+@media (max-width: 719.98px) {
+  .dock .scard__name { font-size: 10.5px; line-height: 1.12; letter-spacing: 0.02em; }
+  .dock .scard__meta { font-size: 7px; line-height: 1.2; }
+  .dock .scard__dmg { font-size: 8.5px; line-height: 1.15; }
+}
+
+/* the VS word earns the space: CRIT next to a unit name reads like a crit chance */
+.dock__vs-k { font-weight: 800; color: var(--gold); opacity: 0.8; letter-spacing: 0.1em; }
+
+/* affinity / side dots read as inlaid chips rather than flat discs: a rotated square
+   with a dark rim and a lit top edge, the same shape language as the affinity glyphs */
+.fighter__origin { flex: 0 0 4px; width: 4px; height: 4px; border-radius: 1px; transform: rotate(45deg); }
+.tchip__side { border-radius: 1px; transform: rotate(45deg); }
+.fighter__origin, .tchip__side {
+  box-shadow: 0 0 0 1px rgba(6, 10, 16, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* the round badge was the last bordered box in the top bar: engraved instead */
+.turnq__round {
+  border: 0; background: none; box-shadow: none; border-radius: 0; padding: 2px 2px 3px;
+}
+.turnq__round-k { color: #e8c47c; opacity: 0.85; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
+.turnq__round-v { color: #ffe3a6; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75), 0 0 10px rgba(255, 200, 90, 0.25); }
+
+/* ---------- turn bar plate: three-slice, 40 tall at both breakpoints ----------
+   Left and right caps are 44x40 fixed; the 16x40 mid tile repeats along the run
+   and is covered at both ends by the caps, which are listed first so they paint
+   on top. ROUND, the numeral, the chips and the title all stay live text/elements;
+   the art carries no lettering. The plate is drawn from the 2x files at every
+   density, so a 1x screen downscales rather than a 1x file upscaling.
+   If the images fail the navy underneath is the whole fallback. */
+.btop {
+  position: relative;
+  display: flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 20px 0 48px;
+  background-color: #16202d;
+  background-image: url('../assets/ui/turnbar-left.png'), url('../assets/ui/turnbar-right.png'), url('../assets/ui/turnbar-mid.png');
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-position: left center, right center, left center;
+  background-size: 44px 40px, 44px 40px, 16px 40px;
+}
+/* the round block lives in the left cap's clear face: the corner scroll reaches
+   18 in from the outer end, so the face is 23 wide by 22 tall at x18 y9 */
+.btop .turnq { position: static; display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.btop .turnq__round {
+  position: absolute; left: 18px; top: 9.5px; width: 23px;
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  align-items: flex-start; line-height: 1;
+}
+.btop .turnq__round-k { font-size: 6.5px; letter-spacing: 1px; line-height: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75); }
+.btop .turnq__round-v { font-size: 13px; line-height: 1; margin-top: 1.5px; }
+/* chips sit inside the tray rather than straddling it: the chip is the art's own
+   96:104 box, so it is 34.66 tall in a 40 bar, with a 1px dark seat under it */
+.btop .turnrail { flex: 0 1 auto; min-width: 0; align-items: center; height: 100%; }
+.btop .tchip { align-self: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 rgba(0, 0, 0, 0.55); }
+/* the title stays at the right end of the plate, full string, no ellipsis */
+.btop .battle-head { flex: 0 0 auto; margin-left: auto; padding: 0; }
+.btop .battle-head__v { overflow: visible; text-overflow: clip; }
+/* 40 CSS tall at both breakpoints, so the desktop chip has to come down to fit
+   inside the tray: 35 wide is 37.9 tall, 2px of rim above and below */
+@media (min-width: 720px) {
+  .btop { padding: 0 20px 0 50px; }
+  .btop .tchip { width: 35px; }
+  .btop .turnq__round-v { font-size: 13px; }
+  .btop .battle-head__v { font-size: 9px; }
+}
+/* At 390 the four chips at their signed-off 32x34.66 plus the full 178.8px title
+   plus both 44px caps do not fit a 378 bar: 48 + 137 + 6 + 178.8 + 20 = 389.8.
+   The title size stays 6.6 and the chips keep their box; the room comes from the
+   title's tracking (0.16em -> 0.10em, 179 -> 166) and 2px off each end padding.
+   ROUND is the other squeeze: at 6.5px with 1px tracking our display face sets it
+   31.7 wide against a 23px clear face, so it steps to 5.4/0.5 and measures 23.4. */
+@media (max-width: 719.98px) {
+  .btop { padding: 0 19px 0 46px; }
+  .btop .battle-head__v { letter-spacing: 0.10em; }
+}
+.btop .turnq__round-k { font-size: 5.4px; letter-spacing: 0.5px; }
+
+/* ---------- fighter plate text stack ----------
+   The badge is 112x35 at the plate art's own 512x160 ratio. The art's moulding
+   runs about 5.5 CSS px in at the sides and 4.5 top / 4.5 bottom, so the face is
+   roughly 96x26 and the stack has to live inside that. Before this the three rows
+   were 7.5 / 6 / 7 px with equal weight and the HP row fell 2.7px past the plate's
+   bottom rail - the figures were sitting on the gold.
+   Now: four tiers, name at the top of the face, HP row pinned to the bottom of it,
+   the owner line between. The LV tag loses its CSS box and becomes engraved type,
+   the same treatment as the round badge and the VS verdict. */
+.fighter__plate {
+  display: flex; flex-direction: column; justify-content: space-between;
+  align-items: stretch; padding: 4px 7px 5px;
+}
+.plate__top { flex: 0 0 auto; }
+.fighter__name {
+  font-size: 8px; font-weight: 800; letter-spacing: 0.04em; line-height: 9px;
+  color: #f4f8fd; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+}
+.fighter__lvl {
+  flex: 0 0 auto; border: 0; border-radius: 0; padding: 0; background: none;
+  font-size: 5.5px; font-weight: 800; letter-spacing: 0.09em; line-height: 9px;
+  color: #ffd99a; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+}
+.fighter__sub {
+  flex: 0 0 auto; margin: 0;
+  font-size: 5.8px; line-height: 7.5px; letter-spacing: 0.05em;
+  color: rgba(188, 203, 222, 0.66);
+}
+.fighter__hprow { flex: 0 0 auto; margin: 0; gap: 2.5px; }
+.fighter__hprow .bar { height: 3.5px; }
+.fighter__hpnum { font-size: 6.2px; line-height: 7px; letter-spacing: 0.01em; white-space: nowrap; }
+.fighter__hpcur { color: #eef4fb; font-weight: 700; }
+.fighter__hpmax { color: rgba(200, 214, 232, 0.55); font-weight: 400; }
+/* the name row is the widest thing in the plate: SOLARIS is the longest callsign
+   in the data at 7 characters, and at 8px it leaves the LV tag 2px of room */
+.fighter__plate .plate__top { gap: 2px; }
+/* the figures are the widest string in the row (1793/1793), so the slash is set
+   tight against both numbers to keep them off the right moulding, and the cap is
+   dimmed rather than greyed so it still reads at 1x */
+.fighter__hpmax { color: rgba(203, 217, 234, 0.68); }
+/* the art's face runs 5.7px to 105.7px inside the 112px badge, so the right
+   padding carries two extra px: the figures and an enemy name both end at 102
+   instead of sitting on the right moulding */
+.fighter__plate { padding: 4px 9px 5px 7px; }
+
+/* the owner line is gone from the plate: at 5.8 in a 26px face it was below the
+   legibility floor at both breakpoints, and a line that small reads as dirt on the
+   plate rather than as a name. The plate is name, LV, HP - the three things a
+   player reads in a glance. The full name lives in the roster and the showcase. */
+.fighter__sub { display: none; }
+
+/* the affinity badge was the last round-cornered element on the battle screen: a
+   pill with a gold border on a plate whose language is angular scrollwork. It is
+   now a rotated gem behind its glyph, the same shape as the turn chips. */
+.aff--plate {
+  width: 14px; height: 14px; padding: 0;
+  border: 0; border-radius: 0; background: none;
+  display: grid; place-items: center; font-size: 8px; line-height: 1;
+}
+.aff--plate::before {
+  content: ''; position: absolute; inset: 2.5px; z-index: -1;
+  transform: rotate(45deg); border-radius: 1px;
+  background: rgba(6, 10, 18, 0.94);
+  box-shadow: 0 0 0 1px currentColor, inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- skill cards: the outer corner is the plate's, not the box's ----------
+   The painted plate draws its own cut corners and moulding, but the card box under
+   it still carried a 7px radius (9px at desktop) and a second gold 1px border, so
+   the one panel the player stares at was the one place the angular language stopped.
+   Both come off at every breakpoint and the plate's ornaments become the corner.
+   The 1px of border is handed to the padding (6/8 -> 7/9 phone, 15/9 -> 16/10
+   desktop) so the content box, and therefore every inner inset, does not move.
+   The inset highlight in the box-shadow goes too: it drew a hairline across the top
+   of the plate. The drop shadow stays, it is under the card, not on it. */
+.dock .scard {
+  border: 0; border-radius: 0;
+  padding: 7px 9px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.45);
+}
+.dock .scard::before { border-radius: 0; }
+.dock .scard:active { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+@media (min-width: 720px) {
+  .dock .scard { padding: 16px 10px; border-radius: 0; }
+}
+
+/* ---------- skill cards: the inner finish ----------
+   The card's face had three lines of type stacked with nothing between them, and the
+   icon sat in its own rounded CSS box. Two changes, both inside the plate:
+   1. the damage line gets its own band: a 1px engraved groove above it (dark line with
+      a lit edge under it, the same trick as the plate mouldings), so the number the
+      player reads is separated from the metadata above it. The two-line case reads as
+      one band rather than as a line that ran out of room.
+   2. the icon box is squared (1px radius) and loses its radial gradient, so it is a
+      framed piece of art on the plate rather than a soft pill inside an angular card.
+   Type sizes are untouched: phone 10.5 / 7 / 8.5, desktop 11 / 7.5 / 9.5. */
+.dock .scard__name { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7); }
+.dock .scard__meta { color: rgba(176, 192, 212, 0.74); letter-spacing: 0.10em; }
+.dock .scard__dmg {
+  margin-top: 1px; padding-top: 2px;
+  border-top: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+.dock .scard .scard__ico {
+  border-radius: 1px;
+  border: 1px solid rgba(232, 182, 76, 0.5);
+  background: rgba(10, 14, 20, 0.85);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.dock .scard .scard__art { border-radius: 0; }
+
+/* ---------- 0.3.28 continued: the row, and the locked card ----------
+   1. THE ROW. The text block was centred in each card, so a card whose damage line
+   wraps started 4.8px higher than one that does not: measured, name at 17.8 on the
+   wrapped cards against 22.6 on the single-line ones, and the damage groove 40.9
+   against 45.8. Centred reads fine card by card and ragged as a row. The block is
+   now top-anchored at the same inset on every card, so name, meta and groove all
+   line up across the row and a wrapped damage line simply hangs lower - which is
+   the deliberate read rather than a tight one.
+   2. THE LOCKED CARD. `.scard.is-locked` dims the whole card with a filter, text
+   included, so the one card a player cannot use was also the one they could not
+   read. The plate keeps the dim - that is the language - and the type inside it is
+   lifted back through the filter, so a locked card reads as unavailable, not illegible. */
+.dock .scard__txt { align-self: start; margin-top: 11px; }
+.dock .scard.is-locked .scard__name { color: #f2f7fd; filter: brightness(1.45); }
+.dock .scard.is-locked .scard__meta { color: rgba(214, 226, 240, 0.95); filter: brightness(1.4); }
+.dock .scard.is-locked .scard__dmg { color: #ffd88a; filter: brightness(1.35); }
+
+/* the align-self route did not take (the block stayed centred and only the margin
+   moved it), so the row is aligned the other way: every damage band reserves two
+   lines at its own type size, which makes all four text blocks the same height, and
+   a centred block of equal height starts at the same y on every card. The groove and
+   the first damage line then line up across the row; a wrapped second line simply
+   fills the space the single-line cards already hold. 3em is two lines at the 1.5
+   line-height the damage line uses, at both breakpoints. */
+.dock .scard__txt { align-self: center; margin-top: 0; }
+.dock .scard__dmg { min-height: 3em; }
+
+/* ---------- dock head: the legend and the name line ----------
+   The legend was the last rounded pill in the dock: a dark strip with a radius sitting
+   on an angular plate. It becomes an inset groove instead - square, darker than the
+   plate, with a shadow inside it - so the legend reads as cut into the metal rather
+   than stuck onto it.
+   The name and the prompt ran together as one sentence because they shared a colour
+   weight and a gap. The name is engraved gold with a cast shadow; the prompt drops a
+   step in size and colour and takes a hairline rule in front of it, so the player reads
+   "SOLARIS" first and the instruction second. */
+.dock .affbar {
+  border-radius: 0;
+  background: rgba(6, 10, 18, 0.42);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+.dock__name { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75), 0 0 8px rgba(255, 200, 90, 0.12); }
+.dock__hint {
+  font-size: 6.4px; letter-spacing: 0.18em;
+  color: rgba(176, 192, 212, 0.58);
+}
+.dock__hint::before {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: 1px; height: 6px; margin: 0 5px 1px 0;
+  background: linear-gradient(180deg, rgba(232, 182, 76, 0), rgba(232, 182, 76, 0.55), rgba(232, 182, 76, 0));
+}
+
+/* the prompt is an instruction the player has to read, so it is not the dimmest
+   thing on the line: dimmer than the name, brighter than chrome. */
+.dock__hint { color: rgba(190, 205, 225, 0.72); }
+
+/* ---------- empty slot: dim the ring, not the words ----------
+   `.slot--empty` dimmed the whole slot to 55%, tag included, so the one thing on the
+   slot that carries meaning - the words - was the dimmest part of it. The dim now sits
+   on the ring and its glyph, where it belongs, and the tag reads at full strength.
+   The tag was also a rounded pill floating over a dashed ring; it is a squared plate
+   now, same language as everything else, with the lock and the two words ranked. */
+.slot--empty { opacity: 1; }
+.slot--empty .slot__ring, .slot--empty .slot__glyph { opacity: 0.7; }
+.empty__tag {
+  border-radius: 0;
+  background: rgba(8, 12, 18, 0.84);
+  border: 1px solid rgba(190, 214, 240, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.45);
+  color: #e6eefa;
+}
+.empty__k { font-size: 7px; color: #eaf2fc; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8); }
+.empty__v { font-size: 6px; color: rgba(214, 228, 244, 0.74); }
+.empty__lock { width: 10px; height: 10px; opacity: 0.85; color: #cfe0f2; }
+
+/* one label instead of two: the tag is a single word of type on a squared plate,
+   centred over the ring it describes. */
+.empty__tag { padding: 3px 7px; }
+.empty__k { letter-spacing: 0.18em; }
+/* the tag is a single line of type: it was wrapping "EMPTY / SLOT" into a block and
+   sitting over the ring's top arc */
+.empty__k { white-space: nowrap; }
+.empty__tag { padding: 2px 7px 3px; }
+
+/* ---------- 0.3.31 the rig: ground root, shoulder pivot, floor shadow ---------- */
+.fxrig {
+  position: absolute; z-index: 4; pointer-events: none;
+  transform: translate(-50%, -100%);           /* the root sits on the feet */
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 14px rgba(255, 206, 110, 0.3));
+  will-change: transform;
+}
+.fxrig__body {
+  transform-origin: 50% 22%;                   /* the shoulder, not the image centre */
+  will-change: transform;
+}
+.fxrig__shadow {
+  position: absolute; z-index: 3; pointer-events: none;
+  height: 13px; margin-top: -6px; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.28) 52%, rgba(0, 0, 0, 0) 78%);
+  will-change: transform, opacity;
+}
+/* the body image fills the rig; the pivot belongs to the layer above it */
+.fxrig .fxflyer__img { transform-origin: 50% 50%; }
+
+/* 0.3.34: the CONTENTS of the plate dim while their owner is off the slot - the
+   frame and its dark backing stay solid, so nothing behind can bleed through.
+   Opacity only: no scale, no slide, no type change, and back to exactly 1. */
+.slot .fighter__plate > * { opacity: 1; transition: opacity 0.12s ease; }
+.slot.is-airborne .fighter__plate > * { opacity: 0.45; }

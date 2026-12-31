@@ -202,8 +202,48 @@ function paintHome() {
     (isStory ? storyNodes : missionNodes).append(el);
   });
 
+  /* Before the Operations Room opens, the opening screen is the card and
+     nothing else: the page ends at the primary button, with no list under it
+     and nothing below to scroll to. The lists belong inside the arc, so they
+     appear with the unlocked shell. */
+  if (!prog.hq) {
+    root.classList.add('screen--home-bleed');
+    /* Opening screen: the chapter art fills the screen edge to edge and the
+       text sits over its lower part on the same scrim the story panels use.
+       The page still ends at the button - there is nothing below it. */
+    root.append(h('div', { class: 'bleed' }, [
+      /* Same stage the story panels use: sharp art across the top, the same image
+         mirrored and blurred underneath so the hand-over has no edge, then the
+         panel scrim. The art is anchored to the figure, not centred, so his head
+         survives the narrow crop at 390. */
+      h('div', { class: 'pl-stage', 'aria-hidden': 'true' }, [
+        h('div', { class: 'pl-bleed' }, [
+          h('img', { src: 'assets/prologue/panel-4.jpg', alt: '', style: { objectPosition: '22% 0%' } })
+        ]),
+        h('div', { class: 'pl-art' }, [
+          h('img', { src: 'assets/prologue/panel-4.jpg', alt: '', decoding: 'async', style: { objectPosition: '22% 0%' } }),
+          h('div', { class: 'pl-art__fade' })
+        ]),
+        h('div', { class: 'pl-scrim' })
+      ]),
+      h('div', { class: 'bleed__body pl-body' }, [
+        h('p', { class: 'kicker pl-kicker', text: 'Chapter ' + chapter.index }),
+        h('h1', { class: 'pl-title', text: chapter.title }),
+        h('p', { class: 'bleed__summary', text: chapter.summary }),
+        h('p', { class: 'bleed__step', text: prog.chapter === 1
+          ? (seenPrologue ? 'Next: First Contact. One hero against three.' : 'Starts with the four-panel prologue, then straight into First Contact.')
+          : 'The onboarding arc: three chapters, then command.' }),
+        cta
+      ])
+    ]));
+    paintIcons(root);
+    return;
+  }
+
+  root.append(card);
+
+  root.classList.remove('screen--home-bleed');
   root.append(
-    card,
     h('div', { class: 'section-title' }, [h('h2', { text: 'Missions' }), h('span', { class: 'tiny muted', text: node2Done ? '1 of 1 cleared' : '0 of 1 cleared' })]),
     missionNodes,
     h('div', { class: 'section-title' }, [h('h2', { text: 'Story' }), h('span', { class: 'tiny muted', text: 'Chapters I - III' })]),
